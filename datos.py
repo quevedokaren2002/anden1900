@@ -16,11 +16,11 @@ EXPERIENCES = [
  ('Ruta de los sabores ambateños','Gastronomía',35,3,'plato.jpg','Descubre sabores de la ciudad en un recorrido guiado propuesto.',100),
  ('Mercados tradicionales','Gastronomía',18,2,'anden.jpg','Encuentro con productos de temporada y cultura de mercado.',50),
  ('Panadería artesanal','Gastronomía',25,2,'recuerdos.jpg','Conoce una propuesta de elaboración de pan tradicional.',50),
- ('Recorrido cultural por Ambato','Cultura',25,3,'ambato.jpg','Explora el patrimonio urbano y las historias de la ciudad.',50),
+ ('Recorrido cultural por Ambato','Cultura',25,3,'recorrido_ambato.jpg','Explora el patrimonio urbano y las historias de la ciudad.',50),
  ('Memorias del ferrocarril','Historia',20,2,'estacion.jpg','Una experiencia interpretativa sobre el patrimonio ferroviario, sin traslado en tren.',50),
  ('Escapada romántica','Romance',55,2,'comedor.jpg','Una mesa para dos y un detalle especial en el coche comedor.',50),
  ('Paisajes andinos','Naturaleza',30,3,'paisaje.jpg','Propuesta de salida panorámica coordinada por el hotel.',50),
- ('Encuentro con productores','Cultura',30,2,'ambato.jpg','Conoce el origen de los ingredientes y el trabajo local.',50),
+ ('Encuentro con productores','Cultura',30,2,'productores.jpg','Conoce el origen de los ingredientes y el trabajo local.',50),
 ]
 REWARDS = [('Bebida de bienvenida',100),('Postre de cortesía',250),('Beneficio gastronómico especial',400),('Experiencia cultural seleccionada',700),('Experiencia gastronómica para dos',1000),('Mejora de camarote según disponibilidad',1500)]
 STAMPS = {'Mi primer viaje':('◉','Completa tu primera estadía.'),'Sabores de Ambato':('✦','Completa una reserva gastronómica.'),'Raíces ambateñas':('❖','Completa una experiencia cultural o histórica.'),'Aventura sobre rieles':('✧','Completa una ruta temática.'),'Historias compartidas':('∞','Completa una segunda estadía.'),'El gran viajero':('★','Consigue los cinco sellos anteriores.')}
