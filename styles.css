@@ -603,3 +603,9 @@ p,label,button{font-family:Lato,Arial,sans-serif;}
 .st-key-travel_memories .memory-farewell p{color:var(--cream)!important;}
 .st-key-travel_memories .memory-farewell>div{border-top:1px solid var(--gold);margin:15px 0 0;padding-top:12px;font:italic 1.12rem/1.35 var(--editorial-copy);}
 @media(max-width:520px){.st-key-travel_memories .memory-postmark{position:static;display:block;margin:10px auto 0;width:56px;height:56px;}.st-key-travel_memories .memory-photo img{aspect-ratio:1.65;}.st-key-travel_memories .memory-farewell{padding:16px 12px;}.st-key-travel_memories [data-testid="stForm"]{padding:12px;}}
+
+
+/* v5.6: separacion exclusiva del boton Abrir mi Pasaporte 1900 en Inicio. */
+.st-key-home_passport .stButton {
+    padding-top: 20px !important;
+}
