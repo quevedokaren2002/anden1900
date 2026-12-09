@@ -14,7 +14,7 @@ MENU = [
 ]
 EXPERIENCES = [
  ('Ruta de los sabores ambateños','Gastronomía',35,3,'plato.jpg','Descubre los sabores de la ciudad en un recorrido guiado.',100),
- ('Mercados tradicionales','Gastronomía',18,2,'mercados_tradicionales.jpg','Encuentro con productos de temporada y cultura de mercado.',50),
+ ('Mercados tradicionales','Cultura',18,2,'mercados_tradicionales.jpg','Encuentro con productos de temporada y cultura de mercado.',50),
  ('Panadería artesanal','Gastronomía',25,2,'panaderia.jpg','Descubre cómo se elabora el pan tradicional.',50),
  ('Recorrido cultural por Ambato','Cultura',25,3,'recorrido_ambato.jpg','Explora el patrimonio urbano y las historias de la ciudad.',50),
  ('Memorias del ferrocarril','Historia',20,2,'estacion.jpg','Una experiencia interpretativa sobre el patrimonio ferroviario, sin traslado en tren.',50),
