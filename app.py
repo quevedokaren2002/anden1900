@@ -287,13 +287,13 @@ elif page=='Pasaporte':
         st.subheader('Historial')
         for label,amount in reversed(w['history']): st.write(f'{label} · {amount:+d} millas')
 elif page=='Perfil':
-    hero('recuerdos.jpg','Perfil del viajero','Mi perfil','Cada viaje cuenta una historia.')
+    hero('perfil_viajero.jpg','Perfil del viajero','Mi perfil','Cada viaje cuenta una historia.')
     panel('Mis datos y preferencias','Personaliza tu próxima estadía.')
     st.caption('Usa solamente datos ficticios en esta demostración.')
     with st.form('prefs'):
         name=st.text_input('Nombre demostrativo',S.prefs['name'],max_chars=50); occasions=['Escapada en pareja','Aniversario','Cumpleaños','Viaje cultural','Descanso','Otro']; occ=st.selectbox('Motivo del viaje',occasions,index=occasions.index(S.prefs['occasion'])); interests=st.multiselect('Tus intereses',['Gastronomía','Cultura','Historia','Romance','Naturaleza'],default=S.prefs['interests']); food=st.text_input('Preferencias alimentarias (demo)',S.prefs['food']); room=st.text_input('Preferencias de camarote (demo)',S.prefs['room']); save=st.form_submit_button('Guardar preferencias',type='primary')
     if save: S.prefs.update(name=name.strip() or 'Valeria Torres',occasion=occ,interests=interests,food=food,room=room); st.success('Preferencias actualizadas. Tus recomendaciones se adaptarán a ellas.')
-    st.subheader('Historias sobre rieles'); img('recuerdos.jpg'); st.write('Algunos viajes terminan, pero sus historias permanecen.'); st.write(f'Estadías completadas: {S.wallet["visits"]} (incluye una visita demo inicial).')
+    st.subheader('Historias sobre rieles'); img('historia_rieles.jpg'); st.write('Algunos viajes terminan, pero sus historias permanecen.'); st.write(f'Estadías completadas: {S.wallet["visits"]} (incluye una visita demo inicial).')
     st.download_button('Descargar mi postal de recuerdos',data=f'ANDEN 1900\n{S.prefs["name"]}\nAlgunos viajes terminan, pero sus historias permanecen.\nAmbato, Ecuador\nSellos: '+', '.join(S.wallet['stamps']),file_name='postal-anden1900.txt',mime='text/plain')
     panel('Evalúa tu experiencia','Cuéntanos cómo fue tu viaje en ANDEN 1900.')
     with st.form('survey'):

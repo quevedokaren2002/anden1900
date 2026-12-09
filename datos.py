@@ -1,7 +1,7 @@
 ROOMS = [
     dict(name='Camarote Clásico', price=85, image='camarote.jpg', desc='Un refugio de madera cálida, inspirado en los primeros vagones. Cama doble, baño privado, Wi-Fi y desayuno.', capacity=2),
     dict(name='Camarote Primera Clase', price=125, image='suite.jpg', desc='Una escapada con detalles de época, cama queen, baño privado, desayuno y rincón de lectura.', capacity=2),
-    dict(name='Suite Gran Expreso', price=175, image='suite.jpg', desc='Una experiencia íntima con cama king, sala de estar, desayuno y detalles de bienvenida.', capacity=2),
+    dict(name='Suite Gran Expreso', price=175, image='suite_gran_expreso.jpg', desc='Una experiencia íntima con cama king, sala de estar, desayuno y detalles de bienvenida.', capacity=2),
 ]
 MENU = [
  ('Desayunos','Desayuno de la estación',12,'Pan de Pinllo, huevos, fruta de temporada y café.'),
