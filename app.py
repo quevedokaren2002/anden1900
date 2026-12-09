@@ -88,6 +88,47 @@ def hero(name,kicker,title,description):
     hero_class = "hero hero-ambato" if name == "ambato.jpg" else "hero"
     st.markdown(f'<section class="{hero_class}">{photo}<div class="hero-plate"><span>{esc(kicker)}</span><h1>{esc(title)}</h1><p>{esc(description)}</p></div></section>',unsafe_allow_html=True)
 
+# v5.3 — cierre narrativo del viaje; utiliza los datos actuales de la sesión.
+def memory_postcard(name, visits, stamps):
+    uri = datauri('historia_rieles.jpg')
+    stay = f'{visits} estadía{"" if visits == 1 else "s"} completada{"" if visits == 1 else "s"}'
+    message = 'Algunos viajes terminan, pero sus historias permanecen.'
+    photo = f'<img src="{uri}" alt="Álbum ferroviario antiguo junto a la ventana de un vagón">' if uri else '<div class="memory-photo-fallback">ANDÉN 1900 · Archivo de recuerdos</div>'
+    seal_art = datauri('sello_raices_ambatenas.png')
+    seal_detail = f'<image href="{seal_art}" x="24" y="33" width="52" height="29" preserveAspectRatio="xMidYMid meet"/>' if seal_art else '<path d="M24 50h52M24 54h52"/>'
+    mark = f'<svg class="memory-postmark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="40" stroke-dasharray="1 3"/>{seal_detail}<text x="50" y="22" text-anchor="middle">ANDÉN 1900</text><text x="50" y="72" text-anchor="middle">AMBATO</text></svg>'
+    card = (f'<article class="memory-postcard" aria-label="Postal de recuerdos">'
+            f'<div class="memory-photo">{photo}</div><div class="memory-paper">'
+            f'<div class="memory-kicker">CORRESPONDENCIA FERROVIARIA · AMBATO</div>'
+            f'<h3>Un recuerdo de tu viaje</h3><div class="memory-rule"></div>'
+            f'<div class="memory-person">Para {esc(name)}</div><p>{message}</p>'
+            f'<div class="memory-stay">{esc(stay)}</div><div class="memory-collection">{len(stamps)} de {len(STAMPS)} sellos en tu colección</div>'
+            f'<div class="memory-signature">Cada viaje cuenta una historia.</div>{mark}</div></article>')
+    return card
+
+
+def postcard_download(name, visits, stamps):
+    # SVG independiente: imagen incrustada, sin botones ni navegación.
+    from textwrap import wrap
+    uri = datauri('historia_rieles.jpg')
+    stay = f'{visits} estadía{"" if visits == 1 else "s"} completada{"" if visits == 1 else "s"}'
+    lines = wrap('Para '+name, width=37, break_long_words=True, break_on_hyphens=False) or ['Para el viajero']
+    line_y = 429
+    name_svg = ''.join(f'<text x="450" y="{line_y+i*29}" text-anchor="middle" font-size="25" font-weight="bold">{esc(line)}</text>' for i,line in enumerate(lines))
+    y = line_y + len(lines)*29 + 8
+    height = y + 139
+    picture = f'<image href="{uri}" x="38" y="38" width="824" height="270" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)"/>' if uri else '<text x="450" y="170" text-anchor="middle" font-size="30">ANDÉN 1900 · Archivo de recuerdos</text>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" viewBox="0 0 900 {height}">'
+            f'<title>Postal de recuerdos de {esc(name)}</title><desc>Sellos: {esc(", ".join(stamps))}. Estadías de demostración.</desc>'
+            '<defs><clipPath id="photo"><rect x="38" y="38" width="824" height="270" rx="9"/></clipPath><linearGradient id="paper" x2="0.9" y2="1"><stop stop-color="#F8F3E2"/><stop offset="1" stop-color="#EDE8D4"/></linearGradient></defs>'
+            f'<rect width="900" height="{height}" rx="18" fill="#85201A"/><rect x="12" y="12" width="876" height="{height-24}" rx="12" fill="url(#paper)" stroke="#B49B69" stroke-width="3"/><rect x="22" y="22" width="856" height="{height-44}" rx="8" fill="none" stroke="#B49B69"/>'
+            f'<g font-family="Georgia,serif" fill="#85201A">{picture}<rect x="38" y="38" width="824" height="270" rx="9" fill="none" stroke="#B49B69" stroke-width="2"/>'
+            '<text x="450" y="336" text-anchor="middle" font-size="14" letter-spacing="2">CORRESPONDENCIA FERROVIARIA · AMBATO</text>'
+            '<text x="450" y="377" text-anchor="middle" font-size="34" font-weight="bold">Un recuerdo de tu viaje</text><path d="M130 396H420M480 396H770" stroke="#B49B69"/><path d="m450 390 6 6-6 6-6-6z" fill="#B49B69"/>'
+            f'{name_svg}<text x="450" y="{y}" text-anchor="middle" font-size="20" font-style="italic" fill="#25241F">Algunos viajes terminan, pero sus historias permanecen.</text>'
+            f'<text x="450" y="{y+37}" text-anchor="middle" font-size="23" font-weight="bold">{esc(stay)}</text><text x="450" y="{y+60}" text-anchor="middle" font-size="16" fill="#25241F">{len(stamps)} de {len(STAMPS)} sellos en tu colección</text>'
+            f'<text x="450" y="{y+90}" text-anchor="middle" font-size="20" font-style="italic" fill="#25241F">Cada viaje cuenta una historia.</text><text x="450" y="{y+113}" text-anchor="middle" font-size="12" letter-spacing="1" fill="#25241F">ANDÉN 1900 · RECUERDO DEMOSTRATIVO</text></g></svg>').encode('utf-8')
+
 def go(page,section=None):
     S.page=page; S.nav=page
     if section and page=='Explorar':
@@ -358,13 +399,30 @@ elif page=='Perfil':
     with st.form('prefs'):
         name=st.text_input('Nombre demostrativo',S.prefs['name'],max_chars=50); occasions=['Escapada en pareja','Aniversario','Cumpleaños','Viaje cultural','Descanso','Otro']; occ=st.selectbox('Motivo del viaje',occasions,index=occasions.index(S.prefs['occasion'])); interests=st.multiselect('Tus intereses',['Gastronomía','Cultura','Historia','Romance','Naturaleza'],default=S.prefs['interests']); food=st.text_input('Preferencias alimentarias (demo)',S.prefs['food']); room=st.text_input('Preferencias de camarote (demo)',S.prefs['room']); save=st.form_submit_button('Guardar preferencias',type='primary')
     if save: S.prefs.update(name=name.strip() or 'Valeria Torres',occasion=occ,interests=interests,food=food,room=room); st.success('Preferencias actualizadas. Tus recomendaciones se adaptarán a ellas.')
-    st.subheader('Historias sobre rieles'); img('historia_rieles.jpg'); st.write('Algunos viajes terminan, pero sus historias permanecen.'); st.write(f'Estadías completadas: {S.wallet["visits"]} (incluye una visita demo inicial).')
-    st.download_button('Descargar mi postal de recuerdos',data=f'ANDEN 1900\n{S.prefs["name"]}\nAlgunos viajes terminan, pero sus historias permanecen.\nAmbato, Ecuador\nSellos: '+', '.join(S.wallet['stamps']),file_name='postal-anden1900.txt',mime='text/plain')
-    panel('Evalúa tu experiencia','Cuéntanos cómo fue tu viaje en ANDEN 1900.')
-    with st.form('survey'):
-        score=st.radio('Calificación',[1,2,3,4,5],index=4,horizontal=True,format_func=lambda n:f'{n} ★'); comments=st.text_area('Cuéntanos más (opcional)'); ok=st.form_submit_button('Enviar opinión simulada',type='primary',use_container_width=True)
-    if ok: S.survey=(score,comments); st.success('Gracias por compartir tu historia.')
-    if S.survey: st.caption(f'Última evaluación: {S.survey[0]}/5 estrellas.')
+    with st.container(key='travel_memories'):
+        panel('Historias sobre rieles','La conexión con el pasado nos acompaña incluso después de partir.')
+        st.markdown('<div class="memory-heading"><span>LA PENÚLTIMA ESTACIÓN</span><h2>Postal de recuerdos</h2><p>Llévate contigo un pedacito de Ambato y de lo que viviste a bordo.</p></div>',unsafe_allow_html=True)
+        st.markdown(memory_postcard(S.prefs['name'], S.wallet['visits'], S.wallet['stamps']),unsafe_allow_html=True)
+        st.caption('Las estadías y los sellos incluyen la visita inicial de demostración.')
+        st.download_button('Guardar mi postal de recuerdos',data=postcard_download(S.prefs['name'], S.wallet['visits'], S.wallet['stamps']),file_name='postal-anden1900.svg',mime='image/svg+xml',key='memory_postcard_download',use_container_width=True)
+        st.markdown('<div class="memory-transition"><i></i><span>UN RECUERDO · UNA HUELLA</span><i></i></div><div class="memory-heading"><span>LA ÚLTIMA ESTACIÓN</span><h2>Libro de viajeros</h2><p>Tu historia también forma parte de la nuestra. Cuéntanos cómo fue tu paso por ANDÉN 1900.</p></div>',unsafe_allow_html=True)
+        if 'traveler_review_stars' not in S and S.survey:
+            S.traveler_review_stars = int(S.survey[0])-1
+        with st.form('survey'):
+            st.markdown('<div class="memory-rating-label">¿Cómo fue tu viaje?</div>',unsafe_allow_html=True)
+            rating=st.feedback('stars',key='traveler_review_stars')
+            comments=st.text_area('Deja tu huella en el libro de viajeros (opcional)',value=S.survey[1] if S.survey else '',placeholder='Un instante, un sabor o un detalle que quieras recordar…')
+            ok=st.form_submit_button('Dejar mi huella',type='primary',use_container_width=True)
+        if ok:
+            if rating is None: st.warning('Selecciona las estrellas de tu experiencia antes de dejar tu huella.')
+            else:
+                S.survey=(rating+1,comments)
+                st.success('Tu huella quedó registrada en nuestro Libro de viajeros (demostración).')
+        if S.survey:
+            st.caption(f'Tu última huella: {S.survey[0]} de 5 estrellas.')
+            traveler=esc(S.prefs['name'].split()[0] if S.prefs['name'].split() else 'Viajero')
+            st.markdown(f'<aside class="memory-farewell"><span>HASTA NUESTRA PRÓXIMA ESTACIÓN</span><h3>Gracias por viajar con nosotros, {traveler}.</h3><p>Nos alegra haber sido parte de tu historia. Que este recuerdo sea el comienzo de tu próximo viaje.</p><div>Cada viaje cuenta una historia.</div></aside>',unsafe_allow_html=True)
+            st.button('Volver al andén',key='memory_return_home',on_click=go,args=('Inicio',),use_container_width=True)
     st.divider(); st.caption('Los datos se guardan solamente en la sesión. No se envían reservas ni pagos reales.')
     if st.button('Reiniciar demostración'):
         for k in list(S.keys()): del S[k]
