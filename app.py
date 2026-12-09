@@ -110,7 +110,7 @@ def nav_change():
 def heading(number,title,desc=''):
     st.markdown(f'<div class="section-head"><span>{esc(number)}</span><div><h2>{esc(title)}</h2><p>{esc(desc)}</p></div></div>',unsafe_allow_html=True)
 
-def passport_card(w):
+def passport_card(w, *, overview=False):
     current=level(w['lifetime']); nxt=next((l for l in LEVELS if l[0]>w['lifetime']),None)
     progress=100 if nxt is None else max(0,min(100,round(100*(w['lifetime']-current[0])/(nxt[0]-current[0]))))
     message='Nivel máximo alcanzado' if nxt is None else f'{nxt[0]-w["lifetime"]:,} millas para {nxt[1]}'
@@ -134,6 +134,8 @@ def passport_card(w):
         f'<div class="pc-metrics"><div class="pc-metric pc-mile">{coins}<div><strong>{w["balance"]:,}</strong><small>Millas disponibles</small></div></div><div class="pc-metric pc-stamps">{stamp}<div><strong>{len(w["stamps"])}/{len(STAMPS)}</strong><small>Sellos obtenidos</small></div></div></div>'
         f'<div class="pc-track" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuenow="{progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:{progress}%"></div></div><div class="pc-next">{esc(message)}</div></div>'
         f'<div class="pc-art">{seal_svg}{engraving_html}</div></div><div class="pc-motto">Cada viaje cuenta una historia.</div></div></section>')
+    if overview:
+        markup = '<div class="pc-overview-spacing">'+markup+'</div>'
     st.markdown(markup,unsafe_allow_html=True)
 
 def booking(kind,name,when,price,**kwargs):
@@ -164,7 +166,19 @@ logo=datauri('logo.png')
 logo_html=f'<img src="{logo}" alt="Logotipo original ANDEN 1900">' if logo else '<strong>ANDEN 1900</strong>'
 if 'nav' not in S: S.nav=S.page
 page=S.page
-st.markdown(f'<header class="brand-header"><div class="brand-logo">{logo_html}</div><div class="brand-location">HOTEL TEMÁTICO DE EXPERIENCIAS<span>AMBATO · ECUADOR</span></div><div class="brand-rail"></div></header>',unsafe_allow_html=True)
+# v5.2 — placa editorial ferroviaria. Recursos locales y logotipo sin alteraciones.
+header_corner = '<svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 75C5 48 14 40 29 37C47 34 46 17 34 18C25 19 26 30 34 28M9 49C23 45 25 35 17 30C9 25 5 36 12 38M12 9C24 16 31 13 40 8C52 1 66 3 75 6M31 14C48 19 57 8 50 7M15 57C30 52 41 41 44 31" stroke-width="1.8"/><path d="M8 65Q21 49 15 42Q5 48 8 65M23 39Q14 14 9 14Q6 29 23 39M36 11Q44 4 60 5Q52 15 36 11M43 32Q54 23 62 25Q56 35 43 32" fill="currentColor" stroke-width=".5"/></svg>'
+header_corners = ''.join(f'<span class="bh-corner bh-{pos}">{header_corner}</span>' for pos in ('tl','tr','bl','br'))
+header_outline = '<svg class="bh-outline" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M20 0H980Q980 14 1000 16V284Q980 286 980 300H20Q20 286 0 284V16Q20 14 20 0Z" fill="none" stroke="currentColor" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg>'
+header_plate = '<svg class="bh-plate-shape" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true"><path d="M39 3H261Q273 3 276 14Q280 25 289 28Q297 31 297 41V99Q297 109 289 112Q280 115 276 126Q273 137 261 137H39Q27 137 24 126Q20 115 11 112Q3 109 3 99V41Q3 31 11 28Q20 25 24 14Q27 3 39 3Z" fill="var(--cream)" stroke="var(--gold)" stroke-width="2.8"/><path d="M40 8H260Q268 8 272 18Q276 29 286 33Q292 35 292 43V97Q292 105 286 107Q276 111 272 122Q268 132 260 132H40Q32 132 28 122Q24 111 14 107Q8 105 8 97V43Q8 35 14 33Q24 29 28 18Q32 8 40 8Z" fill="none" stroke="var(--red)" stroke-width="1.15"/><circle cx="17" cy="70" r="3" fill="var(--gold)"/><circle cx="283" cy="70" r="3" fill="var(--gold)"/></svg>'
+header_fleur = '<svg viewBox="0 0 150 32" aria-hidden="true" fill="currentColor"><path d="M0 15H56V17H0ZM94 15H150V17H94ZM75 2C68 10 69 15 75 23C81 15 82 10 75 2ZM71 23C62 10 54 12 59 19C62 22 67 16 71 23ZM79 23C88 10 96 12 91 19C88 22 83 16 79 23ZM69 23H81V25H69ZM75 25L71 28L75 31L79 28Z"/></svg>'
+header_landscape = datauri('pasaporte_montana_dorada.png')
+header_ambato = datauri('sello_raices_ambatenas.png')
+header_right = (f'<img class="bh-engraving bh-mountain" src="{header_landscape}" alt="" aria-hidden="true">' if header_landscape else '') + (f'<img class="bh-engraving bh-ambato" src="{header_ambato}" alt="" aria-hidden="true">' if header_ambato else '')
+# Botanical linework, a small secondary ornament inspired by the gardens of Ambato.
+header_flower = '<svg class="bh-botanical" viewBox="0 0 180 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".9"><defs><g id="bh-petal"><path d="M0 0C-8 -10 0 -13 3 -6C7 -14 13 -7 7 0C15 6 8 12 2 6C-2 14 -11 9 -6 3C-15 -1 -8 -9 0 0Z"/><circle cx="1" cy="1" r="1.6"/></g><g id="bh-cluster">' + ''.join(f'<use href="#bh-petal" transform="translate({x} {y}) scale({k})"/>' for x,y,k in [(0,0,1),(-15,0,.85),(15,1,.9),(-7,-13,.85),(9,-13,.9),(-21,-13,.65),(23,-9,.7),(-14,14,.85),(3,16,.9),(19,13,.7),(-1,-25,.7),(-27,3,.65),(30,4,.65)]) + '</g></defs><path d="M44 165Q52 110 49 46M48 110Q80 98 111 90M49 132Q23 119 12 90M105 166Q115 133 111 90" stroke-width="1.6"/><path d="M47 129Q9 128 5 102Q34 96 47 129M49 113Q82 68 105 73Q95 103 49 113M107 145Q134 113 161 129Q143 150 107 145M47 150Q24 132 15 143Q24 161 47 150M105 145Q79 117 69 125Q78 143 105 145"/><path d="M10 107L43 126M22 107L25 117M30 103L36 121M99 78L53 110M87 82L83 97M74 88L69 101M154 131L111 144M140 129L133 138M128 131L122 140"/><use href="#bh-cluster" transform="translate(47 48) scale(1.05)"/><use href="#bh-cluster" transform="translate(111 88) scale(1.25)"/></svg>'
+header_rail = '<svg viewBox="0 0 150 23" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="square"><path d="M4 6H146M4 17H146" stroke-width="2.5"/>' + ''.join(f'<path d="M{x} 2V21" stroke-width="2.4"/>' for x in range(10,145,10)) + '</svg>'
+st.markdown(f'<header class="brand-header brand-plaque" aria-label="ANDÉN 1900 · Hotel temático de experiencias">{header_outline}{header_corners}{header_flower}{header_right}<div class="bh-content"><div class="bh-logo-row"><span class="bh-flourish">{header_fleur}</span><div class="brand-logo">{header_plate}{logo_html}</div><span class="bh-flourish">{header_fleur}</span></div><div class="brand-location">HOTEL TEMÁTICO DE EXPERIENCIAS<span>AMBATO · ECUADOR</span></div><div class="bh-rail-row"><i></i><div class="brand-rail">{header_rail}</div><i></i></div></div></header>',unsafe_allow_html=True)
 if page!='Inicio':
     with st.container(key='backlink'):
         st.button('Volver al andén',icon=':material/arrow_back:',on_click=go,args=('Inicio',))
@@ -202,7 +216,7 @@ elif page=='Explorar':
         st.radio('Experiencias del hotel',['Camarotes','Coche comedor','Ambato','Información'],key='explore_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(explore_section=S.explore_choice))
     section=S.explore_section
     if section=='Camarotes':
-        hero('suite.jpg','Del andén al camarote','Mi estancia','Tu camarote, tu descanso.')
+        hero('mi_estancia.jpg','Del andén al camarote','Mi estancia','Tu camarote, tu descanso.')
         menu_item('Mi boleto digital','Consulta tus reservas y gestiona tu estadía.',':material/confirmation_number:','Mi viaje','Mis boletos',key='room_ticket')
         menu_item('Conserjería','Limpieza, almohadas extra y asistencia.',':material/room_service:','Mi viaje','Conserjería',key='room_concierge')
         menu_item('Mi cuenta y check-out','Consulta tus consumos y completa tu estadía.',':material/receipt_long:','Mi viaje','Mi cuenta',key='room_account')
@@ -305,9 +319,10 @@ elif page=='Mi viaje':
         for req,detail in S.requests: st.write(f'✓ {req}'); st.caption(detail or 'Solicitud recibida')
 elif page=='Pasaporte':
     w=S.wallet; current=level(w['lifetime']); nextlevel=next((l for l in LEVELS if l[0]>w['lifetime']),None)
-    hero('recuerdos.jpg','Historias que viajan contigo','Pasaporte 1900','Tu lealtad merece ser reconocida.')
-    passport_card(w)
-    st.write(f'**{w["lifetime"]} millas acumuladas** · {current[2]}')
+    with st.container(key='passport_overview'):
+        hero('recuerdos.jpg','Historias que viajan contigo','Pasaporte 1900','Tu lealtad merece ser reconocida.')
+        passport_card(w, overview=True)
+        st.markdown(f'<div class="pc-summary-wrap" style="box-sizing:border-box;padding:20px 0 12px;"><aside class="pc-summary" aria-label="Millas acumuladas y beneficios de tu categoría"><div class="pc-summary-kicker">TU HISTORIA COMO VIAJERO</div><div class="pc-summary-total">{w["lifetime"]:,} millas acumuladas</div><div class="pc-summary-benefits">{esc(current[2])}</div></aside></div>',unsafe_allow_html=True)
     if nextlevel: st.progress(min(1,(w['lifetime']-current[0])/(nextlevel[0]-current[0]))); st.caption(f'Te faltan {nextlevel[0]-w["lifetime"]} millas para {nextlevel[1]}.')
     else: st.progress(1.0); st.caption('Has alcanzado el nivel máximo.')
     a,b,c=st.tabs(['Sellos','Recompensas','Mis millas'])
