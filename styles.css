@@ -1,0 +1,20 @@
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@500;700&family=Rokkitt:wght@600;700&display=swap');
+.stApp {background:#ede8d4;color:#25241f;font-family:Lato,Arial,sans-serif;}
+[data-testid="stHeader"] {background:#ede8d4e8;} [data-testid="stToolbar"] {visibility:hidden;}
+.block-container {max-width:820px;padding-top:1.25rem;padding-bottom:3rem;}
+h1,h2,h3 {font-family:'Playfair Display',Georgia,serif!important;color:#85201a!important;letter-spacing:-.035em;}
+p,label,button {font-family:Lato,Arial,sans-serif;}
+.kicker {color:#0e737d;font:700 15px Rokkitt,Georgia,serif;letter-spacing:.17em;text-transform:uppercase;}
+.hero {background-position:center;background-size:cover;min-height:310px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;border-radius:5px;color:#fff7e4;border-bottom:5px solid #85201a;margin:8px 0 15px;box-shadow:0 5px 18px #25241f20;}
+.hero h1 {color:#fff7e4!important;font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:.4rem 0;}
+.hero p {font-size:1rem;margin:0;max-width:460px;}.hero .kicker{color:#f4ddaa;}
+.stButton>button,.stFormSubmitButton>button {border-radius:5px!important;font-weight:700!important;min-height:44px;border:1px solid #85201a;}
+.stButton>button[kind="primary"],.stFormSubmitButton>button[kind="primary"]{background:#85201a;color:white;}
+[data-testid="stImage"] img {border-radius:4px;} [data-testid="stVerticalBlockBorderWrapper"] {border-color:#b8ac91!important;}
+.ticket {background:#f8f0da;border:2px solid #85201a;border-left:9px solid #85201a;padding:20px;border-radius:5px;margin:10px 0;box-shadow:0 3px 9px #25241f15;}
+.ticket h3 {margin:5px 0 10px;}.ticket .serial{font:700 15px Rokkitt,Georgia,serif;letter-spacing:.17em;color:#0e737d;}
+.pass {background:#25241f;color:#f7edd3;border:2px solid #9d8055;border-radius:8px;padding:25px;margin:10px 0;}.pass h2{color:#f7edd3!important;margin:0;}.pass .kicker{color:#dbc59a;}.pass strong{font-size:2rem;}
+.stamp {border:2px dashed #b7aa91;border-radius:50%;width:85px;height:85px;display:grid;place-items:center;font:700 35px Georgia;color:#b7aa91;margin:auto;}.stamp.earned{border:3px double #85201a;color:#85201a;transform:rotate(-7deg);}.stamp-label{text-align:center;font-size:.83rem;margin:8px 0 3px;font-weight:700;}.stamp-caption{text-align:center;font-size:.72rem;color:#5e5546;}
+.station {border-left:3px solid #0e737d;padding:10px 0 10px 18px;margin-left:12px;position:relative;}.station:before{content:'';position:absolute;width:13px;height:13px;background:#85201a;border:2px solid #ede8d4;border-radius:50%;left:-8px;top:17px;}.station b{color:#85201a;}
+footer {visibility:hidden;} div[data-testid="stMetricValue"] {color:#85201a;} .smallnote{color:#665d50;font-size:.8rem;}
+@media(max-width:600px){.block-container{padding:1rem .85rem 2rem;}.hero{min-height:260px;padding:19px;} .stamp{width:64px;height:64px;font-size:27px;}}
