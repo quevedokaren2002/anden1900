@@ -49,7 +49,8 @@ def editorial_card(image,title,description,details,bonus=None):
     else:
         meta=f'<span>{esc(details)}</span>'
     extra=f'<div class="editorial-bonus">{star_icon}<span>{esc(bonus)}</span></div>' if bonus else ''
-    st.markdown(f'<article class="editorial-card"><div class="editorial-image">{visual}</div><div class="editorial-copy"><h3>{esc(title)}</h3><div class="editorial-rule"></div><p class="editorial-description">{esc(description)}</p><div class="editorial-meta">{meta}</div>{extra}</div></article>',unsafe_allow_html=True)
+    card_class = "editorial-card editorial-experience" if bonus is not None else "editorial-card"
+    st.markdown(f'<article class="{card_class}"><div class="editorial-image">{visual}</div><div class="editorial-copy"><h3>{esc(title)}</h3><div class="editorial-rule"></div><p class="editorial-description">{esc(description)}</p><div class="editorial-meta">{meta}</div>{extra}</div></article>',unsafe_allow_html=True)
 
 def hero(name,kicker,title,description):
     uri=datauri(name)
