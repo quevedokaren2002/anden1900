@@ -14,7 +14,7 @@ st.markdown('<style>'+ (ROOT/'styles.css').read_text(encoding='utf-8')+'</style>
 S=st.session_state
 PAGES=['Inicio','Explorar','Mi viaje','Pasaporte','Perfil']
 if 'wallet' not in S:
-    S.wallet=initial(); S.bookings=[]; S.requests=[]; S.prefs={'name':'Valeria Torres','occasion':'Escapada en pareja','interests':['Gastronomía','Cultura'],'food':'','room':''}; S.page='Inicio'; S.survey=None
+    S.wallet=initial(); S.bookings=[]; S.requests=[]; S.prefs={'name':'Valeria Torres','occasion':'Escapada en pareja','interests':['Gastronomía','Cultura'],'food':'','room':''}; S.page='Inicio'; S.traveler_review_saved=None
 
 def esc(v): return html.escape(str(v))
 def asset(name):
@@ -406,23 +406,45 @@ elif page=='Perfil':
         st.caption('Las estadías y los sellos incluyen la visita inicial de demostración.')
         st.download_button('Guardar mi postal de recuerdos',data=postcard_download(S.prefs['name'], S.wallet['visits'], S.wallet['stamps']),file_name='postal-anden1900.svg',mime='image/svg+xml',key='memory_postcard_download',use_container_width=True)
         st.markdown('<div class="memory-transition"><i></i><span>UN RECUERDO · UNA HUELLA</span><i></i></div><div class="memory-heading"><span>LA ÚLTIMA ESTACIÓN</span><h2>Libro de viajeros</h2><p>Tu historia también forma parte de la nuestra. Cuéntanos cómo fue tu paso por ANDÉN 1900.</p></div>',unsafe_allow_html=True)
-        if 'traveler_review_stars' not in S and S.survey:
-            S.traveler_review_stars = int(S.survey[0])-1
-        with st.form('survey'):
+        # Keep stored reviews separate from all Streamlit widget/form keys.
+        if 'traveler_review_saved' not in S:
+            legacy_review = S.get('survey')
+            S.traveler_review_saved = (
+                tuple(legacy_review) if isinstance(legacy_review, (tuple, list))
+                and len(legacy_review) == 2 and isinstance(legacy_review[0], int)
+                and 1 <= legacy_review[0] <= 5 and isinstance(legacy_review[1], str)
+                else None
+            )
+        saved_review = S.traveler_review_saved
+        if 'traveler_review_submitted' not in S:
+            S.traveler_review_submitted = saved_review is not None
+        if 'traveler_review_stars' not in S and saved_review:
+            S.traveler_review_stars = saved_review[0] - 1
+        if 'traveler_review_comments' not in S:
+            S.traveler_review_comments = saved_review[1] if saved_review else ''
+        with st.form('traveler_review_form'):
             st.markdown('<div class="memory-rating-label">¿Cómo fue tu viaje?</div>',unsafe_allow_html=True)
             rating=st.feedback('stars',key='traveler_review_stars')
-            comments=st.text_area('Deja tu huella en el libro de viajeros (opcional)',value=S.survey[1] if S.survey else '',placeholder='Un instante, un sabor o un detalle que quieras recordar…')
+            comments=st.text_area('Deja tu huella en el libro de viajeros (opcional)',key='traveler_review_comments',placeholder='Un instante, un sabor o un detalle que quieras recordar…')
             ok=st.form_submit_button('Dejar mi huella',type='primary',use_container_width=True)
         if ok:
             if rating is None: st.warning('Selecciona las estrellas de tu experiencia antes de dejar tu huella.')
             else:
-                S.survey=(rating+1,comments)
-                st.success('Tu huella quedó registrada en nuestro Libro de viajeros (demostración).')
-        if S.survey:
-            st.caption(f'Tu última huella: {S.survey[0]} de 5 estrellas.')
+                review = (rating + 1, comments)
+                # One saved review per session: repeated submissions are idempotent.
+                # A different submission updates that review, rather than adding another.
+                if not S.traveler_review_submitted or S.traveler_review_saved != review:
+                    S.traveler_review_saved = review
+                    S.traveler_review_submitted = True
+                    st.success('Tu huella quedó registrada en nuestro Libro de viajeros (demostración).')
+                else:
+                    st.success('Tu huella ya está registrada en nuestro Libro de viajeros (demostración).')
+        if S.traveler_review_submitted and S.traveler_review_saved:
+            st.caption(f'Tu última huella: {S.traveler_review_saved[0]} de 5 estrellas.')
             traveler=esc(S.prefs['name'].split()[0] if S.prefs['name'].split() else 'Viajero')
             st.markdown(f'<aside class="memory-farewell"><span>HASTA NUESTRA PRÓXIMA ESTACIÓN</span><h3>Gracias por viajar con nosotros, {traveler}.</h3><p>Nos alegra haber sido parte de tu historia. Que este recuerdo sea el comienzo de tu próximo viaje.</p><div>Cada viaje cuenta una historia.</div></aside>',unsafe_allow_html=True)
             st.button('Volver al andén',key='memory_return_home',on_click=go,args=('Inicio',),use_container_width=True)
+        st.caption('Demostración · Sin validez comercial')
     st.divider(); st.caption('Los datos se guardan solamente en la sesión. No se envían reservas ni pagos reales.')
     if st.button('Reiniciar demostración'):
         for k in list(S.keys()): del S[k]
