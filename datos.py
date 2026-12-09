@@ -8,18 +8,18 @@ MENU = [
  ('Desayunos','Pan de Pinllo con acompañamientos',6,'Pan tradicional acompañado de queso y mermelada.'),
  ('Almuerzos','Llapingachos ambateños',14,'Tortillas de papa, chorizo, huevo, aguacate y ensalada.'),
  ('Cenas','Cena sobre rieles',28,'Menú de temporada inspirado en los productos de la región.'),
- ('Postres','Postre de frutas andinas',7,'Una propuesta dulce con frutas de temporada.'),
+ ('Postres','Postre de frutas andinas',7,'Una creación dulce con frutas de temporada.'),
  ('Bebidas','Infusión del viajero',4,'Infusión de frutas y hierbas aromáticas.'),
  ('Bebidas','Café de la estación',3,'Café ecuatoriano preparado al momento.'),
 ]
 EXPERIENCES = [
- ('Ruta de los sabores ambateños','Gastronomía',35,3,'plato.jpg','Descubre sabores de la ciudad en un recorrido guiado propuesto.',100),
+ ('Ruta de los sabores ambateños','Gastronomía',35,3,'plato.jpg','Descubre los sabores de la ciudad en un recorrido guiado.',100),
  ('Mercados tradicionales','Gastronomía',18,2,'mercados_tradicionales.jpg','Encuentro con productos de temporada y cultura de mercado.',50),
- ('Panadería artesanal','Gastronomía',25,2,'panaderia.jpg','Conoce una propuesta de elaboración de pan tradicional.',50),
+ ('Panadería artesanal','Gastronomía',25,2,'panaderia.jpg','Descubre cómo se elabora el pan tradicional.',50),
  ('Recorrido cultural por Ambato','Cultura',25,3,'recorrido_ambato.jpg','Explora el patrimonio urbano y las historias de la ciudad.',50),
  ('Memorias del ferrocarril','Historia',20,2,'estacion.jpg','Una experiencia interpretativa sobre el patrimonio ferroviario, sin traslado en tren.',50),
  ('Escapada romántica','Romance',55,2,'comedor.jpg','Una mesa para dos y un detalle especial en el coche comedor.',50),
- ('Paisajes andinos','Naturaleza',30,3,'paisaje.jpg','Propuesta de salida panorámica coordinada por el hotel.',50),
+ ('Paisajes andinos','Naturaleza',30,3,'paisaje.jpg','Disfruta de los paisajes andinos en una salida panorámica.',50),
  ('Encuentro con productores','Cultura',30,2,'productores.jpg','Conoce el origen de los ingredientes y el trabajo local.',50),
 ]
 REWARDS = [('Bebida de bienvenida',100),('Postre de cortesía',250),('Beneficio gastronómico especial',400),('Experiencia cultural seleccionada',700),('Experiencia gastronómica para dos',1000),('Mejora de camarote según disponibilidad',1500)]

@@ -9,7 +9,7 @@ from fidelizacion import initial,level,award,redeem
 from boleto import render_ticket
 
 ROOT=Path(__file__).resolve().parent
-st.set_page_config(page_title='ANDEN 1900 | El andén te espera',page_icon='🚂',layout='centered',initial_sidebar_state='collapsed')
+st.set_page_config(page_title='ANDÉN 1900 | El andén te espera',page_icon='🚂',layout='centered',initial_sidebar_state='collapsed')
 st.markdown('<style>'+ (ROOT/'styles.css').read_text(encoding='utf-8')+'</style>',unsafe_allow_html=True)
 S=st.session_state
 PAGES=['Inicio','Explorar','Mi viaje','Pasaporte','Perfil']
@@ -60,7 +60,7 @@ def stamp_card(name, desc, earned):
 def img(name):
     p=asset(name)
     if p.is_file(): st.image(str(p),use_container_width=True)
-    else: st.markdown('<div class="image-placeholder">ANDEN 1900 · Archivo visual no disponible</div>',unsafe_allow_html=True)
+    else: st.markdown('<div class="image-placeholder">ANDÉN 1900 · Archivo visual no disponible</div>',unsafe_allow_html=True)
 
 def photo_card(name,tag,title,desc,meta=''):
     uri=datauri(name)
@@ -69,7 +69,7 @@ def photo_card(name,tag,title,desc,meta=''):
 
 def editorial_card(image,title,description,details,bonus=None):
     uri=datauri(image)
-    visual=f'<img src="{uri}" alt="{esc(title)}" loading="lazy">' if uri else '<div class="editorial-placeholder">ANDEN 1900</div>'
+    visual=f'<img src="{uri}" alt="{esc(title)}" loading="lazy">' if uri else '<div class="editorial-placeholder">ANDÉN 1900</div>'
     duration_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>'
     people_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>'
     star_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg>'
@@ -84,7 +84,7 @@ def editorial_card(image,title,description,details,bonus=None):
 
 def hero(name,kicker,title,description):
     uri=datauri(name)
-    photo=f'<img src="{uri}" alt="{esc(title)}">' if uri else '<div class="image-placeholder">ANDEN 1900</div>'
+    photo=f'<img src="{uri}" alt="{esc(title)}">' if uri else '<div class="image-placeholder">ANDÉN 1900</div>'
     hero_class = "hero hero-ambato" if name == "ambato.jpg" else "hero"
     st.markdown(f'<section class="{hero_class}">{photo}<div class="hero-plate"><span>{esc(kicker)}</span><h1>{esc(title)}</h1><p>{esc(description)}</p></div></section>',unsafe_allow_html=True)
 
@@ -127,7 +127,7 @@ def postcard_download(name, visits, stamps):
             '<text x="450" y="377" text-anchor="middle" font-size="34" font-weight="bold">Un recuerdo de tu viaje</text><path d="M130 396H420M480 396H770" stroke="#B49B69"/><path d="m450 390 6 6-6 6-6-6z" fill="#B49B69"/>'
             f'{name_svg}<text x="450" y="{y}" text-anchor="middle" font-size="20" font-style="italic" fill="#25241F">Algunos viajes terminan, pero sus historias permanecen.</text>'
             f'<text x="450" y="{y+37}" text-anchor="middle" font-size="23" font-weight="bold">{esc(stay)}</text><text x="450" y="{y+60}" text-anchor="middle" font-size="16" fill="#25241F">{len(stamps)} de {len(STAMPS)} sellos en tu colección</text>'
-            f'<text x="450" y="{y+90}" text-anchor="middle" font-size="20" font-style="italic" fill="#25241F">Cada viaje cuenta una historia.</text><text x="450" y="{y+113}" text-anchor="middle" font-size="12" letter-spacing="1" fill="#25241F">ANDÉN 1900 · RECUERDO DEMOSTRATIVO</text></g></svg>').encode('utf-8')
+            f'<text x="450" y="{y+90}" text-anchor="middle" font-size="20" font-style="italic" fill="#25241F">Cada viaje cuenta una historia.</text><text x="450" y="{y+113}" text-anchor="middle" font-size="12" letter-spacing="1" fill="#25241F">ANDÉN 1900 · RECUERDO DE VIAJE</text></g></svg>').encode('utf-8')
 
 def go(page,section=None):
     S.page=page; S.nav=page
@@ -185,10 +185,10 @@ def booking(kind,name,when,price,**kwargs):
 
 def ticket(b):
     uri=datauri('logo.png')
-    mark=f'<img src="{uri}" alt="ANDEN 1900">' if uri else 'ANDEN 1900'
+    mark=f'<img src="{uri}" alt="ANDÉN 1900">' if uri else 'ANDÉN 1900'
     end=f'<div><small>SALIDA</small><strong>{esc(b["end"])}</strong></div>' if 'end' in b else ''
-    st.markdown(f'<div class="ticket-wrap"><div class="ticket"><div class="ticket-brand">{mark}</div><div class="serial">BOLETO DIGITAL · ANDEN 1900</div><h3>{esc(b["name"])}</h3><div class="ticket-grid"><div><small>HUÉSPED</small><strong>{esc(S.prefs["name"])}</strong></div><div><small>PERSONAS</small><strong>{b.get("guests",1)}</strong></div><div><small>FECHA / HORA</small><strong>{esc(b["when"])}</strong></div>{end}<div><small>IMPORTE DEMO</small><strong>${b["price"]:.2f}</strong></div><div><small>ESTADO</small><strong>{esc(b["status"])}</strong></div></div><div class="ticket-perf"></div><div class="ticket-code">{esc(b["id"])}</div><div class="smallnote">Destino: experiencias · Sin validez comercial</div></div></div>',unsafe_allow_html=True)
-    st.download_button('Guardar mi boleto',data=f'ANDEN 1900 | BOLETO DEMOSTRATIVO\n{b["id"]}\n{b["name"]}\n{S.prefs["name"]}\n{b["when"]}\nEstado: {b["status"]}',file_name=b['id']+'.txt',mime='text/plain',key='download_'+b['id'])
+    st.markdown(f'<div class="ticket-wrap"><div class="ticket"><div class="ticket-brand">{mark}</div><div class="serial">BOLETO DIGITAL · ANDÉN 1900</div><h3>{esc(b["name"])}</h3><div class="ticket-grid"><div><small>HUÉSPED</small><strong>{esc(S.prefs["name"])}</strong></div><div><small>PERSONAS</small><strong>{b.get("guests",1)}</strong></div><div><small>FECHA / HORA</small><strong>{esc(b["when"])}</strong></div>{end}<div><small>IMPORTE</small><strong>${b["price"]:.2f}</strong></div><div><small>ESTADO</small><strong>{esc(b["status"])}</strong></div></div><div class="ticket-perf"></div><div class="ticket-code">{esc(b["id"])}</div><div class="smallnote">Destino: experiencias · Sin validez comercial</div></div></div>',unsafe_allow_html=True)
+    st.download_button('Guardar mi boleto',data=f'ANDÉN 1900 | BOLETO DIGITAL · SIN VALIDEZ COMERCIAL\n{b["id"]}\n{b["name"]}\n{S.prefs["name"]}\n{b["when"]}\nEstado: {b["status"]}',file_name=b['id']+'.txt',mime='text/plain',key='download_'+b['id'])
 
 def complete(b):
     if b['status']!='Reservado': return
@@ -204,7 +204,7 @@ def complete(b):
 
 # Encabezado y portada: navegación móvil inspirada en una estación
 logo=datauri('logo.png')
-logo_html=f'<img src="{logo}" alt="Logotipo original ANDEN 1900">' if logo else '<strong>ANDEN 1900</strong>'
+logo_html=f'<img src="{logo}" alt="Logotipo original ANDÉN 1900">' if logo else '<strong>ANDÉN 1900</strong>'
 if 'nav' not in S: S.nav=S.page
 page=S.page
 # v5.2 — placa editorial ferroviaria. Recursos locales y logotipo sin alteraciones.
@@ -246,7 +246,7 @@ if page=='Inicio':
     if not suggestions: suggestions=EXPERIENCES[:2]
     cols=st.columns(2,gap='small')
     for col,e in zip(cols,suggestions[:2]):
-        with col: photo_card(e[4],e[1],e[0],e[5],f'{e[3]} h · ${e[2]} por persona (demo)')
+        with col: photo_card(e[4],e[1],e[0],e[5],f'{e[3]} h · ${e[2]} por persona')
     st.button('Descubre más experiencias',on_click=go,args=('Explorar','Ambato'),use_container_width=True)
     menu_item('Mi itinerario','Boleto, reservas y asistencia personalizada.',':material/confirmation_number:','Mi viaje',key='home_trip')
 elif page=='Explorar':
@@ -261,7 +261,7 @@ elif page=='Explorar':
         menu_item('Mi boleto digital','Consulta tus reservas y gestiona tu estadía.',':material/confirmation_number:','Mi viaje','Mis boletos',key='room_ticket')
         menu_item('Conserjería','Limpieza, almohadas extra y asistencia.',':material/room_service:','Mi viaje','Conserjería',key='room_concierge')
         menu_item('Mi cuenta y check-out','Consulta tus consumos y completa tu estadía.',':material/receipt_long:','Mi viaje','Mi cuenta',key='room_account')
-        panel('Elige tu camarote','Descansa entre historias. Tarifas demostrativas.')
+        panel('Elige tu camarote','Descansa entre historias.')
         for i,r in enumerate(ROOMS):
             with st.container(key=f'editorial_room_{i}',border=True):
                 editorial_card(r['image'],r['name'],r['desc'],f'${r["price"]} / noche · hasta {r["capacity"]} huéspedes')
@@ -273,8 +273,8 @@ elif page=='Explorar':
             with d: end=st.date_input('Salida',date.today()+timedelta(days=2),min_value=date.today())
             guests=st.number_input('Huéspedes',min_value=1,max_value=r['capacity'],value=2)
             nights=max(0,(end-start).days); total=r['price']*nights
-            st.markdown(f'<div class="quote"><span>{nights} noche(s) · {guests} huésped(es)</span><b>${total:,.2f}</b><small>Importe demostrativo · desayuno incluido</small></div>',unsafe_allow_html=True)
-            submit=st.button('Confirmar reserva simulada',type='primary',use_container_width=True,disabled=end<=start)
+            st.markdown(f'<div class="quote"><span>{nights} noche(s) · {guests} huésped(es)</span><b>${total:,.2f}</b><small>Importe · desayuno incluido</small></div>',unsafe_allow_html=True)
+            submit=st.button('Confirmar reserva',type='primary',use_container_width=True,disabled=end<=start)
             if end<=start: st.caption('Selecciona una salida posterior a la llegada.')
         if submit:
             if end<=start: st.error('La salida debe ser posterior a la llegada.')
@@ -289,14 +289,14 @@ elif page=='Explorar':
                 st.markdown(f'<div class="menu-editorial"><div><h3>{esc(name)}</h3><p>{esc(desc)}</p></div><strong>${price:.2f}</strong></div>',unsafe_allow_html=True)
         panel('Reserva tu mesa','Desayuno, almuerzo o cena.')
         with st.form('diningform'):
-            food=st.selectbox('Experiencia o plato de referencia',[x[1] for x in MENU]); ddate=st.date_input('Fecha de mesa',date.today()+timedelta(days=1),min_value=date.today()); hour=st.selectbox('Horario',['08:00','09:00','12:30','14:00','19:00','20:00']); people=st.number_input('Personas',1,8,2); restrictions=st.text_input('Preferencias alimentarias (demo)',value=S.prefs['food']); sub=st.form_submit_button('Reservar mesa',type='primary',use_container_width=True)
+            food=st.selectbox('Experiencia o plato',[x[1] for x in MENU]); ddate=st.date_input('Fecha de mesa',date.today()+timedelta(days=1),min_value=date.today()); hour=st.selectbox('Horario',['08:00','09:00','12:30','14:00','19:00','20:00']); people=st.number_input('Personas',1,8,2); restrictions=st.text_input('Preferencias alimentarias',value=S.prefs['food']); sub=st.form_submit_button('Reservar mesa',type='primary',use_container_width=True)
         if sub:
             price=next(x[2] for x in MENU if x[1]==food); b=booking('Gastronomía',food,f'{ddate} · {hour}',price*people,guests=people,notes=restrictions); st.success('Mesa añadida a Mi viaje.'); ticket(b)
         with st.expander('Servicio a la habitación'):
             with st.form('roomservice'):
-                item=st.selectbox('Selecciona un plato',[x[1] for x in MENU]); count=st.number_input('Porciones',1,8,1); notes=st.text_input('Indicaciones (demo)'); order=st.form_submit_button('Solicitar servicio a la habitación',type='primary')
+                item=st.selectbox('Selecciona un plato',[x[1] for x in MENU]); count=st.number_input('Porciones',1,8,1); notes=st.text_input('Indicaciones'); order=st.form_submit_button('Solicitar servicio a la habitación',type='primary')
             if order:
-                S.requests.append(('Servicio a la habitación',f'{count} × {item} · {notes}')); st.success('Solicitud simulada registrada en Mi viaje.')
+                S.requests.append(('Servicio a la habitación',f'{count} × {item} · {notes}')); st.success('Tu solicitud se ha registrado en Mi viaje.')
     elif section=='Ambato':
         hero('ambato.jpg','Próxima parada','Explora Ambato','Descubre nuevos destinos.')
         panel('Rutas y experiencias','Gastronomía, cultura y patrimonio local.')
@@ -310,10 +310,10 @@ elif page=='Explorar':
                     else: booking('Experiencia',e[0],f'{day} · {hour}',e[2]*qty,category=e[1],bonus=e[6],guests=qty); st.success('Experiencia añadida a Mi viaje.')
     elif section=='Información':
         hero('estacion.jpg','Antes de partir','Información del hotel','Todo lo que necesitas para tu viaje.')
-        for label,detail,symbol in [('Ubicación','Ambato, Tungurahua, Ecuador. Sector y dirección exacta por definir.','⌖'),('Horarios propuestos','Recepción: 24 h · Desayuno: 07:00–10:00 · Almuerzo: 12:30–15:00 · Cena: 19:00–22:00.','◷'),('Café-estación','Propuesta de servicio: 15:00–19:00.','☕'),('Contacto','Consulta al Jefe de estación mediante el concierge demostrativo.','✉')]:
+        for label,detail,symbol in [('Ubicación','Ambato, Tungurahua, Ecuador. Sector y dirección exacta por definir.','⌖'),('Horarios previstos','Recepción: 24 h · Desayuno: 07:00–10:00 · Almuerzo: 12:30–15:00 · Cena: 19:00–22:00.','◷'),('Café-estación','Horario previsto: 15:00–19:00.','☕'),('Contacto','Consulta al jefe de estación a través de la conserjería.','✉')]:
             st.markdown(f'<div class="info-row"><span>{symbol}</span><div><b>{esc(label)}</b><p>{esc(detail)}</p></div></div>',unsafe_allow_html=True)
-        menu_item('Contactar al Jefe de estación','Atención personalizada y solicitudes.',':material/room_service:','Mi viaje','Conserjería',key='info_help')
-    st.caption('Tarifas, horarios, servicios y recorridos propuestos para la demostración; no constituyen disponibilidad real.')
+        menu_item('Contactar al jefe de estación','Atención personalizada y solicitudes.',':material/room_service:','Mi viaje','Conserjería',key='info_help')
+    st.caption('No se realizan reservas ni cobros reales.')
 elif page=='Mi viaje':
     hero('boleto.jpg','Mi itinerario','Mi boleto y mi estancia','Cada estación guarda una historia.')
     if 'trip_section' not in S: S.trip_section='Mis boletos'
@@ -323,7 +323,7 @@ elif page=='Mi viaje':
     active=[b for b in S.bookings if b['status']!='Cancelado']
     if S.trip_section=='Mis boletos':
         panel('Mis paradas','Consulta, modifica o completa tus reservas.')
-        active=[b for b in S.bookings if b['status']!='Cancelado']; st.metric('Total de reservas (demo)',f'${sum(b["price"] for b in active):.2f}')
+        active=[b for b in S.bookings if b['status']!='Cancelado']; st.metric('Total de reservas',f'${sum(b["price"] for b in active):.2f}')
         if not S.bookings: st.info('Tu itinerario está vacío. Explora los camarotes, el coche comedor y Ambato.'); st.button('Planificar mi viaje',on_click=go,args=('Explorar',))
         for b in sorted(S.bookings,key=lambda b:b['when']):
             st.markdown(f'<div class="station"><b>{esc(b["name"])}</b><br>{esc(b["when"])} · {esc(b["status"])}</div>',unsafe_allow_html=True)
@@ -339,24 +339,24 @@ elif page=='Mi viaje':
                             delta=date.fromisoformat(b['end'])-date.fromisoformat(b['when'][:10]); b['end']=str(newday+delta)
                         b['when']=str(newday)+b['when'][10:]; st.rerun()
                     c,d=st.columns(2)
-                    with c: st.button('Simular servicio completado',key='done'+b['id'],on_click=complete,args=(b,),type='primary')
+                    with c: st.button('Completar reserva',key='done'+b['id'],on_click=complete,args=(b,),type='primary')
                     with d:
                         if st.button('Cancelar',key='cancel'+b['id']): b['status']='Cancelado'; st.rerun()
     elif S.trip_section=='Mi cuenta':
         panel('Mi cuenta y check-out','Consulta tus consumos y finaliza tu viaje.')
-        st.metric('Total de reservas (demo)',f'${sum(b["price"] for b in active):.2f}')
-        st.caption('Completa cada servicio en esta demostración para sumar millas una sola vez. No se realizan cobros.')
+        st.metric('Total de reservas',f'${sum(b["price"] for b in active):.2f}')
+        st.caption('Completa tus reservas para sumar millas una sola vez. No se realizan cobros.')
         if not active: st.info('Aún no tienes consumos o reservas activas.')
         for b in active:
             with st.container(border=True):
                 st.write(f'**{b["name"]}** · ${b["price"]:.2f}'); st.caption(b['status'])
-                if b['status']=='Reservado': st.button('Simular servicio completado',key='account_'+b['id'],on_click=complete,args=(b,),type='primary',use_container_width=True)
+                if b['status']=='Reservado': st.button('Completar reserva',key='account_'+b['id'],on_click=complete,args=(b,),type='primary',use_container_width=True)
         st.button('Ver mis millas',on_click=go,args=('Pasaporte',),use_container_width=True)
     else:
-        panel('Jefe de estación','Conserjería y servicio personalizado.'); st.caption('Estamos para ayudarte a disfrutar tu viaje.')
+        panel('Jefe de estación','Conserjería y servicio personalizado.'); st.caption('Estamos para ayudarte a disfrutar tu viaje. Las solicitudes se guardan solo durante esta sesión.')
         with st.form('concierge'):
-            req=st.selectbox('¿En qué podemos ayudarte?',['Limpieza del camarote','Almohadas adicionales','Organizar una sorpresa','Recomendaciones turísticas','Consultar horarios','Decoración romántica','Servicio a la habitación','Asistencia']); detail=st.text_area('Detalles opcionales (demo)'); ok=st.form_submit_button('Enviar solicitud simulada')
-        if ok: S.requests.append((req,detail)); st.success('Tu solicitud fue registrada en la demostración.')
+            req=st.selectbox('¿En qué podemos ayudarte?',['Limpieza del camarote','Almohadas adicionales','Organizar una sorpresa','Recomendaciones turísticas','Consultar horarios','Decoración romántica','Servicio a la habitación','Asistencia']); detail=st.text_area('Detalles opcionales'); ok=st.form_submit_button('Enviar solicitud')
+        if ok: S.requests.append((req,detail)); st.success('Tu solicitud ha quedado registrada.')
         for req,detail in S.requests: st.write(f'✓ {req}'); st.caption(detail or 'Solicitud recibida')
 elif page=='Pasaporte':
     w=S.wallet; current=level(w['lifetime']); nextlevel=next((l for l in LEVELS if l[0]>w['lifetime']),None)
@@ -371,7 +371,7 @@ elif page=='Pasaporte':
         st.subheader('Colecciona historias'); st.write(f'{len(w["stamps"])} de {len(STAMPS)} sellos · Colección completa: 200 millas adicionales.')
         stamp_cards = ''.join(stamp_card(name, desc, name in w['stamps']) for name, (_, desc) in STAMPS.items())
         st.markdown('<div class="engraved-stamp-grid">'+stamp_cards+'</div>', unsafe_allow_html=True)
-        st.info('Completa reservas desde Mi viaje para obtener millas y sellos en esta demostración.')
+        st.info('Completa tus reservas desde Mi viaje para sumar millas y coleccionar sellos.')
     with b:
         st.subheader('La estación de premios')
         for i,(name,cost) in enumerate(REWARDS):
@@ -388,22 +388,21 @@ elif page=='Pasaporte':
         for r in w['redemptions']: st.caption(f'{r["name"]} · {r["code"]} · {r["cost"]} millas')
     with c:
         for threshold,name,benefits in LEVELS: st.markdown(f'**{name} · desde {threshold:,} millas**'); st.caption(benefits)
-        st.write('**Cómo ganas millas:** 5 por dólar elegible, 50 por experiencia y 100 por ruta temática (bonos demostrativos).')
-        if st.button('Simular referido con primera estadía completada',disabled='referido-demo' in w['events']): award(w,'referido-demo',100,'Referido con estadía completada'); st.rerun()
+        st.write('**Cómo ganas millas:** 5 por dólar elegible, 50 por experiencia y 100 por ruta temática.')
+        if st.button('Registrar referido con primera estadía completada',disabled='referido-demo' in w['events']): award(w,'referido-demo',100,'Referido con estadía completada'); st.rerun()
         st.subheader('Historial')
-        for label,amount in reversed(w['history']): st.write(f'{label} · {amount:+d} millas')
+        for label,amount in reversed(w['history']): st.write(f'{"Primera visita" if label == "Saldo inicial de demostración" else label} · {amount:+d} millas')
 elif page=='Perfil':
     hero('perfil_viajero.jpg','Perfil del viajero','Mi perfil','Cada viaje cuenta una historia.')
     panel('Mis datos y preferencias','Personaliza tu próxima estadía.')
-    st.caption('Usa solamente datos ficticios en esta demostración.')
+    st.caption('Utiliza datos ficticios para proteger tu privacidad.')
     with st.form('prefs'):
-        name=st.text_input('Nombre demostrativo',S.prefs['name'],max_chars=50); occasions=['Escapada en pareja','Aniversario','Cumpleaños','Viaje cultural','Descanso','Otro']; occ=st.selectbox('Motivo del viaje',occasions,index=occasions.index(S.prefs['occasion'])); interests=st.multiselect('Tus intereses',['Gastronomía','Cultura','Historia','Romance','Naturaleza'],default=S.prefs['interests']); food=st.text_input('Preferencias alimentarias (demo)',S.prefs['food']); room=st.text_input('Preferencias de camarote (demo)',S.prefs['room']); save=st.form_submit_button('Guardar preferencias',type='primary')
+        name=st.text_input('Nombre del viajero',S.prefs['name'],max_chars=50); occasions=['Escapada en pareja','Aniversario','Cumpleaños','Viaje cultural','Descanso','Otro']; occ=st.selectbox('Motivo del viaje',occasions,index=occasions.index(S.prefs['occasion'])); interests=st.multiselect('Tus intereses',['Gastronomía','Cultura','Historia','Romance','Naturaleza'],default=S.prefs['interests']); food=st.text_input('Preferencias alimentarias',S.prefs['food']); room=st.text_input('Preferencias de camarote',S.prefs['room']); save=st.form_submit_button('Guardar preferencias',type='primary')
     if save: S.prefs.update(name=name.strip() or 'Valeria Torres',occasion=occ,interests=interests,food=food,room=room); st.success('Preferencias actualizadas. Tus recomendaciones se adaptarán a ellas.')
     with st.container(key='travel_memories'):
         panel('Historias sobre rieles','La conexión con el pasado nos acompaña incluso después de partir.')
         st.markdown('<div class="memory-heading"><span>LA PENÚLTIMA ESTACIÓN</span><h2>Postal de recuerdos</h2><p>Llévate contigo un pedacito de Ambato y de lo que viviste a bordo.</p></div>',unsafe_allow_html=True)
         st.markdown(memory_postcard(S.prefs['name'], S.wallet['visits'], S.wallet['stamps']),unsafe_allow_html=True)
-        st.caption('Las estadías y los sellos incluyen la visita inicial de demostración.')
         st.download_button('Guardar mi postal de recuerdos',data=postcard_download(S.prefs['name'], S.wallet['visits'], S.wallet['stamps']),file_name='postal-anden1900.svg',mime='image/svg+xml',key='memory_postcard_download',use_container_width=True)
         st.markdown('<div class="memory-transition"><i></i><span>UN RECUERDO · UNA HUELLA</span><i></i></div><div class="memory-heading"><span>LA ÚLTIMA ESTACIÓN</span><h2>Libro de viajeros</h2><p>Tu historia también forma parte de la nuestra. Cuéntanos cómo fue tu paso por ANDÉN 1900.</p></div>',unsafe_allow_html=True)
         # Keep stored reviews separate from all Streamlit widget/form keys.
@@ -436,20 +435,19 @@ elif page=='Perfil':
                 if not S.traveler_review_submitted or S.traveler_review_saved != review:
                     S.traveler_review_saved = review
                     S.traveler_review_submitted = True
-                    st.success('Tu huella quedó registrada en nuestro Libro de viajeros (demostración).')
+                    st.success('Tu huella quedó registrada en nuestro Libro de viajeros. ¡Gracias por compartir tu experiencia!')
                 else:
-                    st.success('Tu huella ya está registrada en nuestro Libro de viajeros (demostración).')
+                    st.success('Tu huella ya está registrada en nuestro Libro de viajeros.')
         if S.traveler_review_submitted and S.traveler_review_saved:
             st.caption(f'Tu última huella: {S.traveler_review_saved[0]} de 5 estrellas.')
             traveler=esc(S.prefs['name'].split()[0] if S.prefs['name'].split() else 'Viajero')
             st.markdown(f'<aside class="memory-farewell"><span>HASTA NUESTRA PRÓXIMA ESTACIÓN</span><h3>Gracias por viajar con nosotros, {traveler}.</h3><p>Nos alegra haber sido parte de tu historia. Que este recuerdo sea el comienzo de tu próximo viaje.</p><div>Cada viaje cuenta una historia.</div></aside>',unsafe_allow_html=True)
             st.button('Volver al andén',key='memory_return_home',on_click=go,args=('Inicio',),use_container_width=True)
-        st.caption('Demostración · Sin validez comercial')
-    st.divider(); st.caption('Los datos se guardan solamente en la sesión. No se envían reservas ni pagos reales.')
-    if st.button('Reiniciar demostración'):
+    st.divider(); st.caption('Tus datos se conservan únicamente durante esta sesión.')
+    if st.button('Reiniciar recorrido de prueba'):
         for k in list(S.keys()): del S[k]
         st.rerun()
-st.markdown('<div class="brand-footer"><div>ANDEN 1900</div><span>HISTORIA · SABORES · CULTURA · EXPERIENCIA</span><p>Proyecto académico de Introducción al Marketing, USFQ.<br>Prototipo con datos simulados · No es un hotel operativo.</p></div>',unsafe_allow_html=True)
+st.markdown('<div class="brand-footer"><div>ANDÉN 1900</div><span>HISTORIA · SABORES · CULTURA · EXPERIENCIA</span><p>Proyecto académico de Introducción al Marketing, USFQ.<br>Prototipo con datos simulados · No es un hotel operativo.</p></div>',unsafe_allow_html=True)
 
 # Barra inferior: navegación funcional, no enlaces decorativos.
 with st.container(key='bottomnav'):

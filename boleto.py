@@ -1,4 +1,4 @@
-"""Boleto ornamental ANDEN 1900. SVG autónomo con grabado independiente, datos de una reserva, QR real."""
+"""Boleto ornamental ANDÉN 1900. SVG autónomo con grabado independiente, datos de una reserva, QR real."""
 from base64 import b64encode
 from datetime import date
 from html import escape
@@ -97,7 +97,7 @@ def build_ticket_svg(booking, guest, logo_path):
     guests=booking.get('guests'); guests=f'{guests:02d}' if isinstance(guests,int) else _value(guests)
     rows=[(('VIAJERO TITULAR',guest,'person'),('VIAJEROS',guests,'group')),
           (('LLEGADA' if booking.get('end') else 'FECHA DEL VIAJE',_date(when),'calendar'),('SALIDA',_date(booking['end']),'calendar') if booking.get('end') else ('HORA DEL ENCUENTRO',time or 'No registrada','clock')),
-          (('DESTINO',_value(booking.get('destination') or 'Ambato, Ecuador'),'pin'),('IMPORTE DEMO',_price(booking.get('price')),'price'))]
+          (('DESTINO',_value(booking.get('destination') or 'Ambato, Ecuador'),'pin'),('IMPORTE',_price(booking.get('price')),'price'))]
     # Width-aware wrapping and independent row heights prevent overlap.
     # A compact single-line heading for ordinary names; long names wrap without clipping.
     title_size=_fit(name,52,810)
@@ -124,13 +124,13 @@ def build_ticket_svg(booking, guest, logo_path):
     if logo and logo.is_file():
         mime='image/png' if logo.suffix.lower()=='.png' else 'image/jpeg'; uri=f'data:{mime};base64,'+b64encode(logo.read_bytes()).decode()
         mark=f'<image x="326" y="40" width="348" height="126" href="{uri}" xlink:href="{uri}" preserveAspectRatio="xMidYMid meet"/>'
-    else: mark=_text(500,115,'ANDEN 1900',48,RED,'middle','bold')
+    else: mark=_text(500,115,'ANDÉN 1900',48,RED,'middle','bold')
     status_color=TEAL if status.casefold()=='reservado' else RED if status.casefold()=='cancelado' else INK
     status_size=_fit(status.upper(),35,365,1)
     stamp=f'''<g transform="translate(500 {sy+71}) rotate(-7)" stroke="{status_color}" fill="none"><path d="M-203 -49h406l20 17v64l-20 17h-406l-20-17v-64Z" stroke-width="4"/><path d="M-195 -40h390l18 14v52l-18 14h-390l-18-14v-52Z" stroke-width="1.6"/><path d="M-183 -19h99m168 0h99M-183 28h146m74 0h146" stroke-width="1.5"/>{_stars(status_color)}{_text(0,19,status.upper(),status_size,status_color,'middle','bold',extra='letter-spacing="1"')}<circle cy="34" r="10"/><path d="M-10 34h20m-10-10v20m-7-17 14 14m0-14-14 14"/></g>'''
-    seal=f'''<g transform="translate(822 {stub+67}) rotate(-10)" stroke="{RED}" fill="none"><circle r="69" stroke-width="2.5"/><circle r="62" stroke-width="1.2"/><path d="M-50 21l30-27 15 9 15-30 43 46M-49 26q45-12 97 0M10-27l-7 25 11-9 14 12" stroke-width="2"/>{_text(0,-34,'ANDEN 1900',15,RED,'middle','bold',extra='letter-spacing="1"')}{_text(0,47,'AMBATO',13,RED,'middle','bold')}<path d="M-15 33q15 17 30 0"/></g>'''
+    seal=f'''<g transform="translate(822 {stub+67}) rotate(-10)" stroke="{RED}" fill="none"><circle r="69" stroke-width="2.5"/><circle r="62" stroke-width="1.2"/><path d="M-50 21l30-27 15 9 15-30 43 46M-49 26q45-12 97 0M10-27l-7 25 11-9 14 12" stroke-width="2"/>{_text(0,-34,'ANDÉN 1900',15,RED,'middle','bold',extra='letter-spacing="1"')}{_text(0,47,'AMBATO',13,RED,'middle','bold')}<path d="M-15 33q15 17 30 0"/></g>'''
     idsize=_fit(identifier,38,330)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="{height}" viewBox="0 0 1000 {height}" role="img" aria-labelledby="ticketTitle"><title id="ticketTitle">Boleto ANDEN 1900 · {_safe(identifier)}</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="{height}" viewBox="0 0 1000 {height}" role="img" aria-labelledby="ticketTitle"><title id="ticketTitle">Boleto ANDÉN 1900 · {_safe(identifier)}</title>
 <defs>
 <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cf"/><stop offset=".45" stop-color="#f5e4bf"/><stop offset="1" stop-color="#ebd3a5"/></linearGradient>
 <linearGradient id="wine" x2="1" y2="1"><stop stop-color="#641a18"/><stop offset=".5" stop-color="{RED}"/><stop offset="1" stop-color="#591716"/></linearGradient>
@@ -150,7 +150,7 @@ def build_ticket_svg(booking, guest, logo_path):
 <path d="M110 {rule}H464m72 0H890" stroke="#a88a55" stroke-width="2"/>{_sprig(475,rule-6,.31,.31)}{_sprig(525,rule-6,-.31,.31)}
 {''.join(content)}{_sprig(150,sy+40,1.15,1)}{_sprig(850,sy+40,-1.15,1)}{stamp}
 <path d="M69 {perf}H931" stroke="#78502c" stroke-width="3.2" stroke-dasharray="9 10" stroke-linecap="round"/>
-{_qr(identifier,120,stub+1,138)}<path d="M282 {stub+4}v141M718 {stub+4}v141" stroke="{RED}" stroke-width="1.6"/>{_text(500,stub+19,'N.º DE RESERVA',18,DARK,'middle','bold',extra='letter-spacing="2"')}<path d="M326 {stub+30}H674l12 11v39l-12 11H326l-12-11v-38Z" fill="none" stroke="#a88a55" stroke-width="1.5"/>{_text(500,stub+70,identifier,idsize,RED,'middle','bold')}{_text(500,stub+110,'Cada viaje cuenta una historia.',_fit('Cada viaje cuenta una historia.',24,400),DARK,'middle',extra='font-style="italic"')}{_text(500,stub+137,'DEMOSTRACIÓN · SIN VALIDEZ COMERCIAL',_fit('DEMOSTRACIÓN · SIN VALIDEZ COMERCIAL',13,400,.8),DARK,'middle','bold',extra='letter-spacing=".8"')}{seal}
+{_qr(identifier,120,stub+1,138)}<path d="M282 {stub+4}v141M718 {stub+4}v141" stroke="{RED}" stroke-width="1.6"/>{_text(500,stub+19,'N.º DE RESERVA',18,DARK,'middle','bold',extra='letter-spacing="2"')}<path d="M326 {stub+30}H674l12 11v39l-12 11H326l-12-11v-38Z" fill="none" stroke="#a88a55" stroke-width="1.5"/>{_text(500,stub+70,identifier,idsize,RED,'middle','bold')}{_text(500,stub+110,'Cada viaje cuenta una historia.',_fit('Cada viaje cuenta una historia.',24,400),DARK,'middle',extra='font-style="italic"')}{_text(500,stub+137,'SIN VALIDEZ COMERCIAL',_fit('SIN VALIDEZ COMERCIAL',13,400,.8),DARK,'middle','bold',extra='letter-spacing=".8"')}{seal}
 </g></svg>'''
 
 def render_ticket(booking, guest, logo_path):
@@ -159,7 +159,7 @@ def render_ticket(booking, guest, logo_path):
     if svg is None:
         st.info('Todavía no tienes una reserva con boleto.'); return
     payload=svg.encode('utf-8'); uri='data:image/svg+xml;base64,'+b64encode(payload).decode('ascii')
-    st.markdown(f'<div class="anden-ticket-v40" style="width:100%;max-width:680px;margin:12px auto 20px;box-sizing:border-box"><img src="{uri}" alt="Boleto digital ANDEN 1900, reserva {_safe(booking["id"])}" style="display:block;width:100%;height:auto;filter:drop-shadow(0 7px 9px #25241f26)"/></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="anden-ticket-v40" style="width:100%;max-width:680px;margin:12px auto 20px;box-sizing:border-box"><img src="{uri}" alt="Boleto digital ANDÉN 1900, reserva {_safe(booking["id"])}" style="display:block;width:100%;height:auto;filter:drop-shadow(0 7px 9px #25241f26)"/></div>',unsafe_allow_html=True)
     # Keyed container scopes the button styling to this specific ticket.
     key='anden_ticket_save_'+str(booking['id'])
     with st.container(key=key):
