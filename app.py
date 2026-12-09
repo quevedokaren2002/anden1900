@@ -6,6 +6,7 @@ from functools import lru_cache
 import streamlit as st
 from datos import ROOMS,MENU,EXPERIENCES,REWARDS,STAMPS,LEVELS
 from fidelizacion import initial,level,award,redeem
+from boleto import render_ticket
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='ANDEN 1900 | El andén te espera',page_icon='🚂',layout='centered',initial_sidebar_state='collapsed')
@@ -26,6 +27,35 @@ def datauri(name):
     if not p.is_file(): return ''
     mime='image/png' if p.suffix.lower()=='.png' else 'image/jpeg'
     return 'data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
+
+# Grabados locales del Pasaporte 1900; no interviene en la lógica de fidelización.
+STAMP_ART = {
+    'Mi primer viaje': 'sello_primer_viaje.png',
+    'Sabores de Ambato': 'sello_sabores_ambato.png',
+    'Raíces ambateñas': 'sello_raices_ambatenas.png',
+    'Aventura sobre rieles': 'sello_aventura_rieles.png',
+    'Historias compartidas': 'sello_historias_compartidas.png',
+    'El gran viajero': 'sello_gran_viajero.png',
+}
+
+def stamp_card(name, desc, earned):
+    uri = datauri(STAMP_ART.get(name, '')) if name in STAMP_ART else ''
+    state = 'earned' if earned else 'pending'
+    # 150 × 68 units inside an ellipse of radii 91 × 69: ~52% of interior area.
+    art = (f'<image class="stamp-engraving" href="{uri}" x="25" y="44" width="150" height="68" preserveAspectRatio="xMidYMid meet"/>' if uri else '<text x="100" y="80" text-anchor="middle" font-size="9" fill="#68594a">Grabado no disponible</text>')
+    return (f'<article class="engraved-stamp-card {state}">'
+        f'<svg class="engraved-stamp" viewBox="0 0 200 156" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{esc(name)}" preserveAspectRatio="xMidYMid meet">'
+        '<ellipse class="stamp-outer" cx="100" cy="78" rx="96" ry="74" fill="#f8f3e2" stroke-width="2.2"/>'
+        '<ellipse class="stamp-inner" cx="100" cy="78" rx="91" ry="69" fill="none" stroke-width=".8"/>'
+        '<ellipse class="stamp-beads" cx="100" cy="78" rx="88" ry="66" fill="none" stroke-width=".9" stroke-dasharray=".7 2.8"/>'
+        '<text class="stamp-brand" x="100" y="32" text-anchor="middle" font-family="Georgia,serif" font-size="12.4" font-weight="bold" letter-spacing="1.2">ANDÉN 1900</text>'
+        '<path class="stamp-rule" d="M62 38H138 M71 117H129" fill="none" stroke-width=".8"/>'
+        f'{art}'
+        '<text class="stamp-place" x="100" y="132" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="bold" letter-spacing="2.1">AMBATO</text>'
+        '</svg>'
+        f'<div class="engraved-stamp-name">{esc(name)}</div>'
+        f'<div class="engraved-stamp-status">{"Obtenido" if earned else "Pendiente"}</div>'
+        f'<div class="engraved-stamp-desc">{esc(desc)}</div></article>')
 
 def img(name):
     p=asset(name)
@@ -84,7 +114,27 @@ def passport_card(w):
     current=level(w['lifetime']); nxt=next((l for l in LEVELS if l[0]>w['lifetime']),None)
     progress=100 if nxt is None else max(0,min(100,round(100*(w['lifetime']-current[0])/(nxt[0]-current[0]))))
     message='Nivel máximo alcanzado' if nxt is None else f'{nxt[0]-w["lifetime"]:,} millas para {nxt[1]}'
-    st.markdown(f'<div class="pass"><div class="pass-top"><span>PASAPORTE 1900</span><span>✦</span></div><div class="pass-name">{esc(S.prefs["name"])}</div><h2>{esc(current[1])}</h2><div class="pass-metrics"><div><strong>{w["balance"]:,}</strong><small>Millas disponibles</small></div><div><strong>{len(w["stamps"])}/{len(STAMPS)}</strong><small>Sellos obtenidos</small></div></div><div class="pass-track"><div style="width:{progress}%"></div></div><div class="pass-bottom">{esc(message)}</div></div>',unsafe_allow_html=True)
+    logo=datauri('pasaporte_logo_dorado.png')
+    mountain=datauri('pasaporte_montana_dorada.png')
+    engraving=datauri('pasaporte_grabado.png')
+    seal=datauri('sello_raices_ambatenas.png')
+    logo_html=f'<img class="pc-logo" src="{logo}" alt="ANDÉN 1900">' if logo else '<div class="pc-logo-text">ANDÉN 1900</div>'
+    mountain_html=f'<img class="pc-mountain" src="{mountain}" alt="">' if mountain else ''
+    engraving_html=f'<img class="pc-engraving" src="{engraving}" alt="Grabado ferroviario de locomotora y montañas">' if engraving else ''
+    seal_html=f'<image href="{seal}" x="27" y="36" width="66" height="43" preserveAspectRatio="xMidYMid meet"/>' if seal else ''
+    # Reinterpret the ticket's thin acanthus ornament at small scale, entirely inside its frame.
+    corner='<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3 61V3h58M8 50C9 28 25 13 48 10S59 21 49 23C41 24 40 15 46 15M10 43C30 41 34 24 22 23C12 23 13 34 20 31M24 24C38 32 47 27 45 19M9 55Q24 52 30 37" stroke-width="1.5"/><path d="M16 38Q9 21 23 25Q30 32 16 38M30 19Q28 7 40 10Q45 16 30 19M27 36Q40 28 45 36Q37 43 27 36" fill="currentColor" stroke-width=".5"/></svg>'
+    corners=''.join(f'<span class="pc-corner pc-corner-{pos}">{corner}</span>' for pos in ('tl','tr','bl','br'))
+    coins='<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="22" cy="8" rx="10" ry="4"/><path d="M12 8v8m20-8v16c0 3-4 5-10 5M12 13c0 5 20 5 20 0M21 19c6 1 11-1 11-3"/><ellipse cx="11" cy="20" rx="9" ry="4"/><path d="M2 20v9c0 5 18 5 18 0v-9M2 25c0 5 18 5 18 0"/></svg>'
+    stamp='<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 6 26 0v24H5l1-3-2-3 2-3-2-3 2-3-2-3z" stroke-dasharray="3 1"/><path d="m18 10 2.5 5.4 6 .7-4.4 4 1.2 6-5.3-3-5.3 3 1.2-6-4.4-4 6-.7z" fill="currentColor" stroke="none"/></svg>'
+    seal_svg=f'<svg class="pc-postmark" viewBox="0 0 120 120" aria-label="Sello editorial ANDÉN 1900, Ambato" role="img"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="1 2"/><path d="M34 33h52M34 86h52" stroke="currentColor" stroke-width=".7"/>{seal_html}<text x="60" y="29" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="bold" letter-spacing=".5" fill="currentColor">ANDÉN 1900</text><text x="60" y="99" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="bold" letter-spacing="1" fill="currentColor">AMBATO</text></svg>'
+    markup=(f'<section class="pc-book" aria-label="Pasaporte de viajero ANDÉN 1900">'
+        f'<div class="pc-cover">{corners}<div class="pc-cover-body">{logo_html}<span class="pc-location">AMBATO · ECUADOR</span><div class="pc-rule" aria-hidden="true"><span>◆</span></div><div class="pc-cover-title">PASAPORTE<br><strong>1900</strong></div>{mountain_html}</div></div>'
+        f'<div class="pc-page">{corners}<div class="pc-page-grid"><div class="pc-details"><h2>{esc(current[1])}</h2><div class="pc-rule" aria-hidden="true"><span>◆</span></div><div class="pc-guest">{esc(S.prefs["name"])}</div>'
+        f'<div class="pc-metrics"><div class="pc-metric pc-mile">{coins}<div><strong>{w["balance"]:,}</strong><small>Millas disponibles</small></div></div><div class="pc-metric pc-stamps">{stamp}<div><strong>{len(w["stamps"])}/{len(STAMPS)}</strong><small>Sellos obtenidos</small></div></div></div>'
+        f'<div class="pc-track" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuenow="{progress}" aria-valuemin="0" aria-valuemax="100"><div style="width:{progress}%"></div></div><div class="pc-next">{esc(message)}</div></div>'
+        f'<div class="pc-art">{seal_svg}{engraving_html}</div></div><div class="pc-motto">Cada viaje cuenta una historia.</div></div></section>')
+    st.markdown(markup,unsafe_allow_html=True)
 
 def booking(kind,name,when,price,**kwargs):
     b=dict(id='A1900-'+uuid4().hex[:6].upper(),kind=kind,name=name,when=str(when),price=price,status='Reservado',**kwargs)
@@ -132,9 +182,10 @@ if page=='Inicio':
             st.button('Explora Ambato',icon=':material/location_on:',key='dest_ambato',on_click=go,args=('Explorar','Ambato'),use_container_width=True)
         with b:
             st.button('Información del hotel',icon=':material/info:',key='dest_info',on_click=go,args=('Explorar','Información'),use_container_width=True)
-    st.markdown('<div class="rail-divider">TU PASAPORTE DE VIAJERO</div>',unsafe_allow_html=True)
-    passport_card(S.wallet)
-    st.button('Abrir mi Pasaporte 1900',icon=':material/loyalty:',on_click=go,args=('Pasaporte',),type='primary',use_container_width=True)
+    with st.container(key='home_passport'):
+        st.markdown('<div class="rail-divider">TU PASAPORTE DE VIAJERO</div>',unsafe_allow_html=True)
+        passport_card(S.wallet)
+        st.button('Abrir mi Pasaporte 1900',icon=':material/menu_book:',on_click=go,args=('Pasaporte',),type='primary',use_container_width=True,key='open_home_passport')
     heading('01','Pensado para ti','Cada viaje merece dejar una historia.')
     interests=S.prefs['interests']; suggestions=[e for e in EXPERIENCES if e[1] in interests or (S.prefs['occasion'] in ('Aniversario','Escapada en pareja') and e[1]=='Romance')]
     if not suggestions: suggestions=EXPERIENCES[:2]
@@ -147,7 +198,8 @@ elif page=='Explorar':
     
     if 'explore_section' not in S: S.explore_section='Camarotes'
     if 'explore_choice' not in S: S.explore_choice=S.explore_section
-    st.radio('Experiencias del hotel',['Camarotes','Coche comedor','Ambato','Información'],key='explore_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(explore_section=S.explore_choice))
+    with st.container(key='explore_menu'):
+        st.radio('Experiencias del hotel',['Camarotes','Coche comedor','Ambato','Información'],key='explore_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(explore_section=S.explore_choice))
     section=S.explore_section
     if section=='Camarotes':
         hero('suite.jpg','Del andén al camarote','Mi estancia','Tu camarote, tu descanso.')
@@ -211,7 +263,8 @@ elif page=='Mi viaje':
     hero('boleto.jpg','Mi itinerario','Mi boleto y mi estancia','Cada estación guarda una historia.')
     if 'trip_section' not in S: S.trip_section='Mis boletos'
     if 'trip_choice' not in S: S.trip_choice=S.trip_section
-    st.radio('Secciones de mi viaje',['Mis boletos','Mi cuenta','Conserjería'],key='trip_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(trip_section=S.trip_choice))
+    with st.container(key='trip_menu'):
+        st.radio('Secciones de mi viaje',['Mis boletos','Mi cuenta','Conserjería'],key='trip_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(trip_section=S.trip_choice))
     active=[b for b in S.bookings if b['status']!='Cancelado']
     if S.trip_section=='Mis boletos':
         panel('Mis paradas','Consulta, modifica o completa tus reservas.')
@@ -220,7 +273,7 @@ elif page=='Mi viaje':
         for b in sorted(S.bookings,key=lambda b:b['when']):
             st.markdown(f'<div class="station"><b>{esc(b["name"])}</b><br>{esc(b["when"])} · {esc(b["status"])}</div>',unsafe_allow_html=True)
             with st.expander(f'Ver boleto · {b["id"]}'):
-                ticket(b)
+                render_ticket(b, S.prefs.get('name'), asset('logo.png'))
                 if 'end' in b: st.write('Salida:',b['end'])
                 st.write('Personas:',b.get('guests',1))
                 if b['status']=='Reservado':
@@ -260,11 +313,8 @@ elif page=='Pasaporte':
     a,b,c=st.tabs(['Sellos','Recompensas','Mis millas'])
     with a:
         st.subheader('Colecciona historias'); st.write(f'{len(w["stamps"])} de {len(STAMPS)} sellos · Colección completa: 200 millas adicionales.')
-        for start in (0,3):
-            cols=st.columns(3)
-            for col,(name,(symbol,desc)) in zip(cols,list(STAMPS.items())[start:start+3]):
-                with col:
-                    earned=name in w['stamps']; st.markdown(f'<div class="stamp {"earned" if earned else ""}">{symbol}</div><div class="stamp-label">{name}</div><div class="stamp-caption">{"Obtenido" if earned else desc}</div>',unsafe_allow_html=True)
+        stamp_cards = ''.join(stamp_card(name, desc, name in w['stamps']) for name, (_, desc) in STAMPS.items())
+        st.markdown('<div class="engraved-stamp-grid">'+stamp_cards+'</div>', unsafe_allow_html=True)
         st.info('Completa reservas desde Mi viaje para obtener millas y sellos en esta demostración.')
     with b:
         st.subheader('La estación de premios')
