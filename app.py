@@ -40,7 +40,8 @@ def photo_card(name,tag,title,desc,meta=''):
 def hero(name,kicker,title,description):
     uri=datauri(name)
     photo=f'<img src="{uri}" alt="{esc(title)}">' if uri else '<div class="image-placeholder">ANDEN 1900</div>'
-    st.markdown(f'<section class="hero">{photo}<div class="hero-plate"><span>{esc(kicker)}</span><h1>{esc(title)}</h1><p>{esc(description)}</p></div></section>',unsafe_allow_html=True)
+    hero_class = "hero hero-ambato" if name == "ambato.jpg" else "hero"
+    st.markdown(f'<section class="{hero_class}">{photo}<div class="hero-plate"><span>{esc(kicker)}</span><h1>{esc(title)}</h1><p>{esc(description)}</p></div></section>',unsafe_allow_html=True)
 
 def go(page,section=None):
     S.page=page; S.nav=page
@@ -50,7 +51,7 @@ def go(page,section=None):
         S.trip_section=section or 'Mis boletos'; S.trip_choice=S.trip_section
 
 def menu_item(label,subtitle,icon,page,section=None,key=None):
-    with st.container(key=key or 'menu_'+page.replace(' ','_')+str(section),border=False):
+    with st.container(key=key or 'menu_'+page.replace(' ','_')+str(section),border=True):
         st.button(label,icon=icon,on_click=go,args=(page,section),use_container_width=True,key=(key or label)+'_btn')
         st.markdown(f'<div class="menu-detail">{esc(subtitle)}</div>',unsafe_allow_html=True)
 
