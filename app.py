@@ -37,6 +37,20 @@ def photo_card(name,tag,title,desc,meta=''):
     style=f' style="background-image:linear-gradient(0deg,rgba(19,15,11,.91),rgba(19,15,11,.03) 85%),url({uri})"' if uri else ''
     st.markdown(f'<article class="journey-card"{style}><div class="card-tag">{esc(tag)}</div><div class="journey-copy"><h3>{esc(title)}</h3><p>{esc(desc)}</p>{f"<span class=card-meta>{esc(meta)}</span>" if meta else ""}</div></article>',unsafe_allow_html=True)
 
+def editorial_card(image,title,description,details,bonus=None):
+    uri=datauri(image)
+    visual=f'<img src="{uri}" alt="{esc(title)}" loading="lazy">' if uri else '<div class="editorial-placeholder">ANDEN 1900</div>'
+    duration_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>'
+    people_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>'
+    star_icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg>'
+    parts=details.split(' · ',1)
+    if bonus is not None and len(parts)==2:
+        meta=f'<span>{duration_icon}{esc(parts[0])}</span><span>{people_icon}{esc(parts[1])}</span>'
+    else:
+        meta=f'<span>{esc(details)}</span>'
+    extra=f'<div class="editorial-bonus">{star_icon}<span>{esc(bonus)}</span></div>' if bonus else ''
+    st.markdown(f'<article class="editorial-card"><div class="editorial-image">{visual}</div><div class="editorial-copy"><h3>{esc(title)}</h3><div class="editorial-rule"></div><p class="editorial-description">{esc(description)}</p><div class="editorial-meta">{meta}</div>{extra}</div></article>',unsafe_allow_html=True)
+
 def hero(name,kicker,title,description):
     uri=datauri(name)
     photo=f'<img src="{uri}" alt="{esc(title)}">' if uri else '<div class="image-placeholder">ANDEN 1900</div>'
@@ -140,11 +154,9 @@ elif page=='Explorar':
         menu_item('Conserjería','Limpieza, almohadas extra y asistencia.',':material/room_service:','Mi viaje','Conserjería',key='room_concierge')
         menu_item('Mi cuenta y check-out','Consulta tus consumos y completa tu estadía.',':material/receipt_long:','Mi viaje','Mi cuenta',key='room_account')
         panel('Elige tu camarote','Descansa entre historias. Tarifas demostrativas.')
-        for r in ROOMS:
-            with st.container(border=True):
-                c,d=st.columns([1,1.2]);
-                with c: img(r['image'])
-                with d: st.markdown(f'**{r["name"]}**'); st.caption(r['desc']); st.write(f'${r["price"]} / noche · hasta {r["capacity"]} huéspedes')
+        for i,r in enumerate(ROOMS):
+            with st.container(key=f'editorial_room_{i}',border=True):
+                editorial_card(r['image'],r['name'],r['desc'],f'${r["price"]} / noche · hasta {r["capacity"]} huéspedes')
         heading('02','Tu boleto al pasado','Selecciona las fechas y revisa el importe antes de reservar.')
         with st.container(border=True):
             room=st.selectbox('Elige tu camarote',[r['name'] for r in ROOMS]); r=next(x for x in ROOMS if x['name']==room)
@@ -165,7 +177,8 @@ elif page=='Explorar':
         panel('Carta gastronómica','Descubre nuestros platos y sus historias.')
         cat=st.selectbox('Explora el menú',['Todos']+list(dict.fromkeys(x[0] for x in MENU)))
         for category,name,price,desc in MENU:
-            if cat in ('Todos',category): st.markdown(f'**{name} — ${price:.2f}**'); st.caption(desc)
+            if cat in ('Todos',category):
+                st.markdown(f'<div class="menu-editorial"><div><h3>{esc(name)}</h3><p>{esc(desc)}</p></div><strong>${price:.2f}</strong></div>',unsafe_allow_html=True)
         panel('Reserva tu mesa','Desayuno, almuerzo o cena.')
         with st.form('diningform'):
             food=st.selectbox('Experiencia o plato de referencia',[x[1] for x in MENU]); ddate=st.date_input('Fecha de mesa',date.today()+timedelta(days=1),min_value=date.today()); hour=st.selectbox('Horario',['08:00','09:00','12:30','14:00','19:00','20:00']); people=st.number_input('Personas',1,8,2); restrictions=st.text_input('Preferencias alimentarias (demo)',value=S.prefs['food']); sub=st.form_submit_button('Reservar mesa',type='primary',use_container_width=True)
@@ -182,11 +195,9 @@ elif page=='Explorar':
         filt=st.selectbox('Filtrar por intereses',['Todos','Gastronomía','Cultura','Historia','Romance','Naturaleza']); day=st.date_input('Día de la experiencia',date.today()+timedelta(days=1),min_value=date.today()); hour=st.selectbox('Hora de inicio',['09:00','11:00','15:00','17:00','19:00']); qty=st.number_input('Participantes',1,8,2)
         for i,e in enumerate(EXPERIENCES):
             if filt not in ('Todos',e[1]): continue
-            with st.container(border=True):
-                c,d=st.columns([1,1.2]);
-                with c: img(e[4])
-                with d: st.markdown(f'**{e[0]}**'); st.caption(e[5]); st.write(f'{e[3]} h · ${e[2]} por persona'); st.caption(f'+{e[6]} millas extra al completar')
-                if st.button('Añadir al itinerario',key=f'exp{i}',use_container_width=True):
+            with st.container(key=f'editorial_exp_{i}',border=True):
+                editorial_card(e[4],e[0],e[5],f'{e[3]} h · ${e[2]} por persona',f'+{e[6]} millas extra al completar')
+                if st.button('Añadir al itinerario  →',key=f'exp{i}',type='primary',use_container_width=True):
                     if any(b['name']==e[0] and b['when']==f'{day} · {hour}' and b['status']!='Cancelado' for b in S.bookings): st.warning('Esta experiencia ya está en tu itinerario para ese horario.')
                     else: booking('Experiencia',e[0],f'{day} · {hour}',e[2]*qty,category=e[1],bonus=e[6],guests=qty); st.success('Experiencia añadida a Mi viaje.')
     elif section=='Información':
@@ -196,7 +207,7 @@ elif page=='Explorar':
         menu_item('Contactar al Jefe de estación','Atención personalizada y solicitudes.',':material/room_service:','Mi viaje','Conserjería',key='info_help')
     st.caption('Tarifas, horarios, servicios y recorridos propuestos para la demostración; no constituyen disponibilidad real.')
 elif page=='Mi viaje':
-    hero('anden.jpg','Mi itinerario','Mi boleto y mi estancia','Cada estación guarda una historia.')
+    hero('boleto.jpg','Mi itinerario','Mi boleto y mi estancia','Cada estación guarda una historia.')
     if 'trip_section' not in S: S.trip_section='Mis boletos'
     if 'trip_choice' not in S: S.trip_choice=S.trip_section
     st.radio('Secciones de mi viaje',['Mis boletos','Mi cuenta','Conserjería'],key='trip_choice',horizontal=True,label_visibility='collapsed',on_change=lambda: S.update(trip_section=S.trip_choice))
