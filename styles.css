@@ -485,7 +485,7 @@ p,label,button{font-family:Lato,Arial,sans-serif;}
   hyphens: none !important;
   margin: 0 !important;
 }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .st-key-bottomnav {
     box-sizing: border-box !important;
     width: min(100%, 650px) !important;
@@ -608,4 +608,137 @@ p,label,button{font-family:Lato,Arial,sans-serif;}
 /* v5.6: separacion exclusiva del boton Abrir mi Pasaporte 1900 en Inicio. */
 .st-key-home_passport .stButton {
     padding-top: 20px !important;
+}
+
+/* v6.0 — ANDÉN 1900 responsive. Mobile rules above remain the baseline.
+   Same nav widgets, same callbacks, one layout per viewport, no device detection. */
+@media (max-width: 767px) {
+  .block-container { width: 100% !important; max-width: 650px !important; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important; }
+  .st-key-bottomnav { position: fixed !important; bottom: 0 !important; left: 50% !important; transform: translateX(-50%) !important; width: min(100%, 650px) !important; max-width: 650px !important; }
+  /* The single nav is now rendered after the header; avoid horizontal overflow. */
+  .st-key-bottomnav [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+  .st-key-bottomnav [data-testid="stColumn"] { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
+  .st-key-bottomnav .stButton > button p { font-size: clamp(9px, 2.65vw, 13px) !important; white-space: nowrap !important; }
+  .st-key-bottomnav .stButton > button { min-width: 0 !important; }
+}
+
+/* Tablet and desktop share an in-flow navigation bar and responsive width. */
+@media (min-width: 768px) {
+  .block-container {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 960px !important;
+    padding: 16px 28px 32px !important;
+    margin-inline: auto !important;
+  }
+  .brand-header, .hero, .brand-footer { margin-inline: 0 !important; }
+  .brand-header.brand-plaque { padding: 22px 26px 20px; border-radius: 12px 12px 0 0; }
+  .brand-plaque .bh-logo-row { gap: 16px; }
+  .brand-plaque .brand-location { font-size: 17px; }
+  .st-key-bottomnav {
+    box-sizing: border-box !important;
+    position: relative !important;
+    inset: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none !important;
+    z-index: 3 !important;
+    padding: 6px 10px !important;
+    border: 1px solid var(--gold) !important;
+    border-radius: 0 0 10px 10px !important;
+    box-shadow: 0 4px 12px #25241f18 !important;
+  }
+  .st-key-bottomnav [data-testid="stHorizontalBlock"] { gap: 7px !important; flex-wrap: nowrap !important; align-items: stretch !important; }
+  .st-key-bottomnav [data-testid="stColumn"] { flex: 1 1 0 !important; width: 0 !important; min-width: 0 !important; }
+  .st-key-bottomnav .stButton > button,
+  .st-key-bottomnav .stButton > button :is(div,span):has([data-testid="stIconMaterial"]):has([data-testid="stMarkdownContainer"]) {
+    display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  }
+  .st-key-bottomnav .stButton > button { min-height: 48px !important; height: 48px !important; padding: 6px 8px !important; }
+  .st-key-bottomnav .stButton > button p { font-size: .92rem !important; white-space: nowrap !important; }
+  .st-key-bottomnav .stButton > button [data-testid="stIconMaterial"] { font-size: 1.25rem !important; flex: none !important; }
+  .hero { margin-bottom: 12px; }
+  .hero > img { height: clamp(240px, 32vw, 400px); width: 100%; object-fit: cover; object-position: center; border-radius: 8px 8px 0 0; }
+  .hero.hero-ambato > img { height: auto !important; max-height: 420px; object-fit: contain !important; }
+  .hero-plate { max-width: 780px; width: 82%; padding: 17px 24px 18px; }
+  .hero-plate h1 { font-size: clamp(1.85rem, 2.6vw, 2.65rem); }
+  .hero-plate p { font-size: 1rem; }
+  .welcome-strip { padding: 24px; }
+  .welcome-strip h2 { font-size: 1.8rem; }
+  .welcome-strip p { font-size: 1rem; }
+  .journey-card { min-height: 240px; padding: 18px; }
+  .journey-copy h3 { font-size: 1.4rem; }
+  .journey-copy p, .card-meta { font-size: .95rem; }
+  /* Grid selectors target the keyed vertical block or its immediate wrapper,
+     not the nested blocks holding actual widgets. */
+  :is(.st-key-rooms_grid,.st-key-experiences_grid,.st-key-dining_grid,.st-key-info_grid,.st-key-rewards_grid)[data-testid="stVerticalBlock"],
+  :is(.st-key-rooms_grid,.st-key-experiences_grid,.st-key-dining_grid,.st-key-info_grid,.st-key-rewards_grid):not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"],
+  :is(.st-key-rooms_grid,.st-key-experiences_grid,.st-key-dining_grid,.st-key-info_grid,.st-key-rewards_grid):not([data-testid="stVerticalBlock"]) > div:not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"] {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px !important; align-items: start;
+  }
+  :is(.st-key-rooms_grid,.st-key-experiences_grid,.st-key-dining_grid,.st-key-info_grid,.st-key-rewards_grid) > *,
+  :is(.st-key-room_shortcuts,.st-key-home_suggestions) > * { min-width: 0; }
+  .st-key-rooms_grid .editorial-card, .st-key-experiences_grid .editorial-card { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .st-key-rooms_grid .editorial-image, .st-key-experiences_grid .editorial-image { aspect-ratio: 16 / 10; width: 100%; max-height: none; }
+  .st-key-rooms_grid .editorial-copy h3, .st-key-experiences_grid .editorial-copy h3 { font-size: 1.28rem !important; }
+  .st-key-rooms_grid .editorial-copy, .st-key-experiences_grid .editorial-copy { gap: 9px; }
+  .st-key-home_passport { max-width: 900px; width: 100%; margin: 18px auto 10px; }
+  .st-key-home_passport .stButton > button[kind="primary"] { width: min(100%, 440px) !important; }
+  .st-key-home_suggestions .stButton > button { max-width: 420px; margin-inline: auto; }
+  .st-key-passport_overview .pc-book, .st-key-passport_overview .pc-summary-wrap { width: 100%; max-width: 960px; margin-inline: auto !important; }
+  .pc-book { grid-template-columns: minmax(0, 26%) minmax(0,1fr); }
+  .pc-cover .pc-logo { max-width: 175px; }
+  .pc-page { padding: 32px 28px; }
+  .pc-page-grid { gap: 20px; }
+  .pc-art .pc-engraving { max-width: 260px; }
+  .pc-metric strong { font-size: 1.7rem; }
+  .pc-metric small { font-size: .87rem; }
+  .pc-next, .pc-motto { font-size: .9rem; }
+  .engraved-stamp-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+  .engraved-stamp-card { padding: 16px; }
+  .engraved-stamp { max-width: 215px; }
+  .st-key-room_reservation, .st-key-dining_reservation, .st-key-profile_preferences, .st-key-concierge_form { width: 100%; max-width: 780px; margin-inline: auto; }
+  .st-key-itinerary_list, .st-key-travel_memories { width: 100%; max-width: 940px; margin-inline: auto; }
+  .ticket-wrap { width: 100%; max-width: 650px; margin-inline: auto; box-sizing: border-box; }
+  .anden-ticket-v40, [class*="st-key-anden_ticket_save_"] { max-width: 680px; width: 100%; margin-inline: auto !important; }
+  .st-key-travel_memories .memory-photo img { max-height: 360px; object-fit: cover; }
+  .st-key-travel_memories [data-testid="stForm"] { max-width: 780px; margin-inline: auto; }
+  .brand-footer { border-radius: 0 0 12px 12px; }
+}
+
+/* Desktop: horizontal plaque, panoramic hero, four shortcuts and 3-card catalogues. */
+@media (min-width: 1024px) {
+  .block-container { max-width: 1440px !important; padding: 18px clamp(28px, 3.4vw, 52px) 40px !important; }
+  .brand-header.brand-plaque { padding: 24px 44px; }
+  .brand-plaque .bh-content { display: grid; grid-template-columns: minmax(0, 46%) minmax(0,54%); align-items: center; justify-items: center; gap: 3px 0; max-width: 1080px; margin-inline: auto; }
+  .brand-plaque .bh-logo-row { grid-column: 1; grid-row: 1 / 3; }
+  .brand-plaque .brand-logo { width: clamp(180px, 19vw, 248px); }
+  .brand-plaque .bh-flourish { width: clamp(32px, 5vw, 72px); }
+  .brand-plaque .brand-location { grid-column: 2; grid-row: 1; margin-top: 0; font-size: clamp(18px, 1.65vw, 24px); }
+  .brand-plaque .brand-location span { font-size: 14px; }
+  .brand-plaque .bh-rail-row { grid-column: 2; grid-row: 2; margin: 0; width: 58%; }
+  .brand-plaque .bh-botanical { width: 11%; max-height: 90%; }
+  .brand-plaque .bh-mountain { width: 27%; opacity: .20; bottom: 14px; }
+  .brand-plaque .bh-ambato { width: 17%; opacity: .18; }
+  .hero > img { height: clamp(290px, 30vw, 420px); }
+  .hero-plate { max-width: 850px; }
+  /* Keep the original 2-by-2 widget grouping on mobile, but arrange both rows side by side on desktop. */
+  .st-key-destinations[data-testid="stVerticalBlock"],
+  .st-key-destinations:not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"],
+  .st-key-destinations:not([data-testid="stVerticalBlock"]) > div:not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"] {
+    display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px !important;
+  }
+  .st-key-destinations [data-testid="stHorizontalBlock"] { gap: 16px !important; }
+  .st-key-destinations .stButton > button { height: 120px; }
+  :is(.st-key-room_shortcuts,.st-key-rooms_grid,.st-key-experiences_grid,.st-key-rewards_grid)[data-testid="stVerticalBlock"],
+  :is(.st-key-room_shortcuts,.st-key-rooms_grid,.st-key-experiences_grid,.st-key-rewards_grid):not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"],
+  :is(.st-key-room_shortcuts,.st-key-rooms_grid,.st-key-experiences_grid,.st-key-rewards_grid):not([data-testid="stVerticalBlock"]) > div:not([data-testid="stVerticalBlock"]) > [data-testid="stVerticalBlock"] {
+    display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px !important; align-items: start;
+  }
+  .journey-card { min-height: 290px; padding: 22px; }
+  .engraved-stamp-grid { max-width: 1060px; margin-inline: auto; gap: 20px; }
+  .st-key-passport_overview .pc-book { max-width: 1020px; }
+  .st-key-travel_memories .memory-photo img { max-height: 400px; }
 }
