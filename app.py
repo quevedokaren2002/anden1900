@@ -183,12 +183,39 @@ def booking(kind,name,when,price,**kwargs):
     b=dict(id='A1900-'+uuid4().hex[:6].upper(),kind=kind,name=name,when=str(when),price=price,status='Reservado',**kwargs)
     S.bookings.append(b); return b
 
+def confirmation_ticket_svg(b, guest):
+    # Independent SVG matching the confirmation card; no external assets required.
+    def text(x,y,value,size=20,color='#25241F',family='Arial,sans-serif',weight='normal',anchor='start',limit=0,spacing=0):
+        value=str(value)
+        fit=f' textLength="{limit}" lengthAdjust="spacingAndGlyphs"' if limit and len(value)*size*.65>limit else ''
+        return f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" fill="{color}" font-weight="{weight}" text-anchor="{anchor}" letter-spacing="{spacing}"{fit}>{esc(value)}</text>'
+    serif='Georgia,serif'; red='#85201A'; gold='#B49B69'
+    uri=datauri('logo.png')
+    logo=f'<image href="{uri}" x="414" y="49" width="172" height="88" preserveAspectRatio="xMidYMid meet"/>' if uri else text(500,105,'ANDÉN 1900',30,red,serif,'bold','middle')
+    fields=[('HUÉSPED',guest),('PERSONAS',b.get('guests',1)),('FECHA / HORA',b['when']),('SALIDA',b.get('end','')),('IMPORTE',f'${b["price"]:.2f}'),('ESTADO',b['status'])]
+    cells=[]
+    for i,(label,value) in enumerate(fields):
+        if label=='SALIDA' and not value: continue
+        x=50+460*(i%2); y=289+75*(i//2)
+        cells.append(text(x,y,label,16,'#625848',serif,'bold',spacing=1.4))
+        cells.append(text(x,y+31,value,22,weight='bold',limit=435))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="670" viewBox="0 0 1000 670">'
+            f'<title>Boleto digital {esc(b["id"])}</title><rect width="1000" height="670" rx="22" fill="{red}"/>'
+            f'<rect x="24" y="24" width="952" height="622" rx="12" fill="#F8F3E2" stroke="{gold}" stroke-width="3"/>'
+            f'<rect x="34" y="34" width="932" height="602" rx="4" fill="none" stroke="{gold}"/>{logo}'
+            +text(500,174,'BOLETO DIGITAL · ANDÉN 1900',17,'#0E7C86',serif,'bold','middle',spacing=2.5)
+            +text(500,226,b['name'],36,red,serif,'bold','middle',limit=880)
+            +'<path d="M50 257H950" stroke="#C8B997"/>'+''.join(cells)
+            +f'<path d="M26 515H974" stroke="{gold}" stroke-width="3" stroke-dasharray="6 4"/>'
+            +text(500,565,b['id'],28,red,serif,'bold','middle',limit=880,spacing=3)
+            +text(500,605,'Destino: experiencias · Sin validez comercial',17,'#5d5343',anchor='middle')+'</svg>').encode('utf-8')
+
 def ticket(b):
     uri=datauri('logo.png')
     mark=f'<img src="{uri}" alt="ANDÉN 1900">' if uri else 'ANDÉN 1900'
     end=f'<div><small>SALIDA</small><strong>{esc(b["end"])}</strong></div>' if 'end' in b else ''
     st.markdown(f'<div class="ticket-wrap"><div class="ticket"><div class="ticket-brand">{mark}</div><div class="serial">BOLETO DIGITAL · ANDÉN 1900</div><h3>{esc(b["name"])}</h3><div class="ticket-grid"><div><small>HUÉSPED</small><strong>{esc(S.prefs["name"])}</strong></div><div><small>PERSONAS</small><strong>{b.get("guests",1)}</strong></div><div><small>FECHA / HORA</small><strong>{esc(b["when"])}</strong></div>{end}<div><small>IMPORTE</small><strong>${b["price"]:.2f}</strong></div><div><small>ESTADO</small><strong>{esc(b["status"])}</strong></div></div><div class="ticket-perf"></div><div class="ticket-code">{esc(b["id"])}</div><div class="smallnote">Destino: experiencias · Sin validez comercial</div></div></div>',unsafe_allow_html=True)
-    st.download_button('Guardar mi boleto',data=f'ANDÉN 1900 | BOLETO DIGITAL · SIN VALIDEZ COMERCIAL\n{b["id"]}\n{b["name"]}\n{S.prefs["name"]}\n{b["when"]}\nEstado: {b["status"]}',file_name=b['id']+'.txt',mime='text/plain',key='download_'+b['id'])
+    st.download_button('Guardar mi boleto',data=confirmation_ticket_svg(b,S.prefs['name']),file_name=b['id']+'.svg',mime='image/svg+xml',key='download_'+b['id'])
 
 def complete(b):
     if b['status']!='Reservado': return
